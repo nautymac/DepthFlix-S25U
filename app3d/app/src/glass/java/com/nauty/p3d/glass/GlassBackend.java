@@ -168,7 +168,8 @@ public final class GlassBackend implements PanelBackend {
             }
         });
         view.setDepthProvider(depth);
-        depth.setModel(a.getSharedPreferences(AI_PREFS, Activity.MODE_PRIVATE).getBoolean(AI_ON, true)
+        // Off until switched on (2026-11-25).
+        depth.setModel(a.getSharedPreferences(AI_PREFS, Activity.MODE_PRIVATE).getBoolean(AI_ON, false)
                 ? DepthEngine.Model.DA2 : null);
     }
 

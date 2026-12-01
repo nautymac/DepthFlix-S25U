@@ -237,6 +237,7 @@ public final class ScreenWeaveService extends Service {
         pixelMm = 25.4f / m.xdpi;
         densityDpi = m.densityDpi;
         settings = new Settings(this);
+        AutoTilt.init(this);
         weaver = new GlassWeaver(settings, pixelMm,
                 Math.max(m.widthPixels, m.heightPixels), Math.min(m.widthPixels, m.heightPixels), true);
         tracker = new EyeTracker(this, settings, new EyeTracker.Listener() {

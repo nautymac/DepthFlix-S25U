@@ -18,7 +18,7 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 이 필름은 **렌즈일 뿐**이고 폰에는 3D 엔진이 없습니다. 그래서 앱이 세 가지를 직접 합니다. 모두 폰 안에서만 처리하고, 카메라 영상이나 사진을 밖으로 보내지 않습니다.
 
 - **위빙**: 두 눈 그림을 화소마다 필름 렌즈에 맞춰 섞습니다. 빨강·초록·파랑마다 따로 측정한 섞기 곡선을 씁니다.
-- **눈 추적**: 앞카메라로 두 눈의 홍채를 초당 약 60번 찾습니다. 머리를 움직여도 3D가 유지되도록 위빙을 옮깁니다.
+- **눈 추적**: 앞카메라로 두 눈의 홍채를 초당 약 60번 찾습니다. 눈과의 거리와 두 눈을 잇는 선의 기울기를 읽어 위빙을 맞춥니다(자동 기울기).
 - **AI 깊이**: 2D 영상·사진은 AI 모델(Depth Anything V2)이 장면의 깊이를 읽어 두 눈 그림을 만듭니다. S25 Ultra의 NPU(AI 전용 칩)에서 한 장 약 35ms가 걸립니다.
 
 ### 빠른 설정의 3D 타일
@@ -34,6 +34,14 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
   - 빠른 설정 창의 **편집**(연필 모양) 화면에서 **DepthFlix › 3D**를 찾아 끌어다 놓습니다.
 
 ![빠른 설정 편집 화면에 있는 DepthFlix의 3D 타일](docs/images/screen3d-tile-add.png)
+
+### v1.5.4에서 바뀐 것
+
+- **자동 기울기 (새 기능)**: 폰을 핸들처럼 좌우로 2~3°만 돌리거나 고개를 기울여도 3D가 깨지던 것을 줄였습니다. 앞카메라가 두 눈을 잇는 선의 기울기를 읽어, 그만큼 위상을 저절로 옮깁니다. **처음부터 켜져 있습니다.**
+  - 재생 중 오른쪽 위 **3D 조절** 왼쪽의 **자동 ›** 버튼을 누르면 **자동 기울기 켬/끔** 버튼이 나오고, 한 번 더 누르면 숨겨집니다. 보이는지 숨겼는지는 기억합니다.
+- **위빙 고정**: 이제 위빙이 머리의 좌우·위아래 위치를 따라 움직이지 않습니다. 따라 움직일 때보다 3D가 더 안정적이었습니다. 그래서 3D 조절 바에서 **추적** 줄이 빠졌습니다. 거리 보정과 자동 기울기에는 계속 카메라를 씁니다.
+- **영상·사진마다 위상 기억**: 영상이나 사진을 보다가 위상을 바꾸면 그 파일에 기억해 두고, 다음에 열 때 그 위상으로 엽니다. 파일을 다른 폴더로 **옮겨도** 이름과 크기가 같으면 같은 위상을 씁니다.
+- **AI 깊이는 처음에 꺼져 있습니다.** 재생바의 **AI 깊이 꺼짐** 버튼으로 켭니다.
 
 ### v1.5.3에서 바뀐 것
 
@@ -112,10 +120,9 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 | 항목 | 언제 |
 |---|---|
 | **밝기 · 대비** | 3D가 어둡거나 흐릴 때. |
-| **추적** | 고개를 옆으로 움직일 때 3D가 깨질 때 (1.5~2.5). |
 | **위상** | 그림이 겹치거나 앞뒤가 뒤집혀 보일 때. 천천히 움직여 가장 선명한 곳에 둡니다. |
 
-값은 저장되고, 3D 맞추기 도구와 같은 값을 씁니다. 값을 바꾸고 손을 떼면 바는 1.5초 뒤, 열어 두기만 하면 5초 뒤 저절로 닫힙니다.
+값은 저장되고, 3D 맞추기 도구와 같은 값을 씁니다. 위상은 영상·사진마다 따로 기억합니다. 바 왼쪽의 **자동 ›** 버튼으로 **자동 기울기 켬/끔**을 보이거나 숨깁니다. 값을 바꾸고 손을 떼면 바는 1.5초 뒤, 열어 두기만 하면 5초 뒤 저절로 닫힙니다.
 
 **설정 패널** (재생 중 아래 **⚙ 설정**)
 
@@ -258,7 +265,7 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
 - **거리 30~40 cm**에서 보세요. 20 cm처럼 너무 가까우면 2D가 됩니다.
 - **앞카메라가 왼쪽**에 오게 가로로 듭니다.
-- 겹치거나 뒤집혀 보이면 **3D 조절 › 위상**을 천천히 움직여 가장 선명한 곳에 둡니다. 머리를 옆으로 옮길 때 깨지면 **추적**(1.5~2.5)을 조절합니다.
+- 겹치거나 뒤집혀 보이면 **3D 조절 › 위상**을 천천히 움직여 가장 선명한 곳에 둡니다. 폰이나 고개를 기울일 때 깨지면 **3D 조절 › 자동 ›**에서 **자동 기울기**가 켜져 있는지 봅니다.
 - 2D 영상의 입체감이 너무 세거나 약하면 ⚙ 설정 › **깊이**를 조절합니다.
 - 처음 쓰는 폰·필름이면 목록 위 **3D 맞추기** › **가로·세로 줄 맞추기**부터 하세요.
 
@@ -290,7 +297,7 @@ The **Galaxy S25 Ultra + SpatialGlass 3D film** edition of [DepthFlix](https://g
 The film is **only a lens**: the phone has no 3D engine, so the app does three things itself. All of it happens on the phone; no camera image or photo leaves it.
 
 - **Weaving**: both eyes' pictures are mixed per pixel to match the film's lenses, with blending curves measured separately for red, green and blue.
-- **Eye tracking**: the front camera finds both irises about 60 times a second and moves the weave with your head, so 3D holds as you move.
+- **Eye tracking**: the front camera finds both irises about 60 times a second. It reads how far your eyes are and how the line between them is tilted, and sets the weave for that (auto tilt).
 - **AI depth**: for 2D videos and photos an AI model (Depth Anything V2) reads the depth of the scene and builds the two eyes' pictures, about 35 ms a frame on the S25 Ultra's NPU (its AI chip).
 
 ### The 3D tile in Quick Settings
@@ -306,6 +313,14 @@ Put the **3D** tile in the Quick Settings panel (swipe down from the top of the 
   - In the panel's **edit** screen (the pencil), find **DepthFlix › 3D** and drag it in.
 
 ![The DepthFlix 3D tile in the Quick Settings edit screen](docs/images/screen3d-tile-add.png)
+
+### What's new in v1.5.4
+
+- **Auto tilt (new)**: 3D used to break when the phone turned 2–3° like a steering wheel, or the head tilted. The front camera now reads the tilt of the line between your eyes and moves the phase by itself. **It is on from the start.**
+  - While playing, tap **Auto ›** left of **3D tune** at the top right to show the **Auto tilt on/off** button; tap it again to hide it. Shown or hidden is remembered.
+- **Fixed weave**: the weave no longer moves with your head's position (sideways or up and down). 3D held steadier this way. So the **Track** row is gone from the 3D tune bar. The camera is still used for the distance correction and auto tilt.
+- **Phase per video and photo**: change the phase while watching and it is kept for that file; the file opens with it next time. A file **moved** to another folder keeps it too, as long as its name and size are the same.
+- **AI depth starts off.** Turn it on with the **AI depth off** button on the play bar.
 
 ### What's new in v1.5.3
 
@@ -384,10 +399,9 @@ Put the **3D** tile in the Quick Settings panel (swipe down from the top of the 
 | Item | When |
 |---|---|
 | **Bright · Contrast** | 3D looks dim or flat. |
-| **Track** | 3D breaks when you move your head sideways (1.5–2.5). |
 | **Phase** | The picture looks doubled or inside-out. Slide slowly to the sharpest point. |
 
-Saved, and shared with the 3D setup tool. The bar closes by itself 1.5 s after you change something and lift your finger, and after 5 s if you only open it.
+Saved, and shared with the 3D setup tool. The phase is also kept per video and photo. **Auto ›** on the left of the bar shows or hides **Auto tilt on/off**. The bar closes by itself 1.5 s after you change something and lift your finger, and after 5 s if you only open it.
 
 **Settings panel** (while playing, **⚙ Settings** at the bottom)
 
@@ -534,7 +548,7 @@ Its package is `com.nauty.p3d.glass`, so it installs next to other DepthFlix bui
 
 - Watch from **30–40 cm**. Much closer (about 20 cm) it turns 2D.
 - Hold the phone in landscape with the **front camera on the left**.
-- If the picture looks doubled or inside-out, slide **3D tune › Phase** slowly to the sharpest point. If it breaks as you move your head sideways, adjust **Track** (1.5–2.5).
+- If the picture looks doubled or inside-out, slide **3D tune › Phase** slowly to the sharpest point. If it breaks when you tilt the phone or your head, check that **Auto tilt** is on under **3D tune › Auto ›**.
 - If the depth of a 2D video is too strong or too weak, change ⚙ Settings › **Depth**.
 - On a new phone or film, start with **3D setup** › **Line up the lens**.
 

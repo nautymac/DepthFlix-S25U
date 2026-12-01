@@ -107,4 +107,8 @@
     <string name="screen3d_whole_screen">화면 전체가 공유되어 3D를 만들 수 없습니다. ‘앱 하나 공유’로 다시 골라 주세요.</string>
     <string name="screen3d_started">볼 앱에서 화면 오른쪽의 3D 버튼을 누르세요. 3D 중에 오른쪽에서 왼쪽으로 밀면 메뉴(원본·채우기·비율·3D 끄기)가 나옵니다. 버튼을 길게 누르면 끝납니다.</string>
     <string name="screen3d_rotate">폰을 가로로, 앞카메라가 왼쪽에 오게 돌려 주세요</string>
+    <string name="glass_auto_tilt_on">자동 기울기 켬</string>
+    <string name="glass_auto_tilt_off">자동 기울기 끔</string>
+    <string name="glass_auto_menu_open">자동 ‹</string>
+    <string name="glass_auto_menu_closed">자동 ›</string>
 </resources>

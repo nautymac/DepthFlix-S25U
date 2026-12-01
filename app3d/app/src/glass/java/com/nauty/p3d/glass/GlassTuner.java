@@ -64,6 +64,7 @@ final class GlassTuner extends FrameLayout {
     private final Handler repeat = new Handler(Looper.getMainLooper());
 
     private final Button toggle;
+    private final LinearLayout[] rows = new LinearLayout[4];
     private LinearLayout panel;     // 버튼의 람다가 읽으므로 final 이 아니다
     private boolean syncing;
 
@@ -121,7 +122,8 @@ final class GlassTuner extends FrameLayout {
         for (int i : new int[]{BOOST, CONTRAST, GAP, PHASE}) {
             text[i] = label();
             seek[i] = seekBar(i);
-            panel.addView(row(i));
+            rows[i] = row(i);
+            panel.addView(rows[i]);
         }
         if (lineCal != null) {
             Button b = new Button(c);
@@ -153,6 +155,66 @@ final class GlassTuner extends FrameLayout {
         value[BOOST] = clamp(BOOST, boost);
         value[CONTRAST] = clamp(CONTRAST, contrast);
         sync();
+    }
+
+    /**
+     * The player's bar (v1.5.4): a 자동 button left of 3D 조절 that shows or hides
+     * 자동 기울기 켬/끔. The 추적 row goes: the weave no longer follows the eyes' position.
+     */
+    void addAutoTilt() {
+        final Context c = getContext();
+        AutoTilt.init(c);
+        rows[GAP].setVisibility(GONE);
+        final Button auto = smallButton(c);
+        final Runnable showAuto = () -> {
+            boolean on = AutoTilt.on;
+            auto.setText(on ? com.nauty.p3d.R.string.glass_auto_tilt_on : com.nauty.p3d.R.string.glass_auto_tilt_off);
+            auto.setBackground(round(on ? 0x991E6FD9 : 0x99202020));
+        };
+        showAuto.run();
+        auto.setOnClickListener(v -> {
+            AutoTilt.setOn(c, !AutoTilt.on);
+            showAuto.run();
+            listener.onTune(value[PHASE], value[GAP], value[BOOST], value[CONTRAST]);   // redraw
+        });
+        final Button fold = smallButton(c);
+        fold.setBackground(round(0x99202020));
+        final Runnable showFold = () -> {
+            boolean open = AutoTilt.menuOpen(c);
+            fold.setText(open ? com.nauty.p3d.R.string.glass_auto_menu_open : com.nauty.p3d.R.string.glass_auto_menu_closed);
+            auto.setVisibility(open ? VISIBLE : GONE);
+        };
+        showFold.run();
+        fold.setOnClickListener(v -> {
+            AutoTilt.setMenuOpen(c, !AutoTilt.menuOpen(c));
+            showFold.run();
+        });
+        LayoutParams tl = (LayoutParams) toggle.getLayoutParams();
+        removeView(toggle);
+        LinearLayout bar = new LinearLayout(c);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
+        al.rightMargin = dp(8);
+        bar.addView(auto, al);
+        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
+        fl.rightMargin = dp(8);
+        bar.addView(fold, fl);
+        bar.addView(toggle, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30)));
+        addView(bar, tl);
+    }
+
+    private Button smallButton(Context c) {
+        Button b = new Button(c);
+        b.setAllCaps(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        b.setTextColor(Color.WHITE);
+        b.setMinWidth(0);
+        b.setMinHeight(0);
+        b.setMinimumWidth(0);
+        b.setMinimumHeight(0);
+        b.setPadding(dp(10), dp(4), dp(10), dp(4));
+        return b;
     }
 
     void setOpen(boolean open) {

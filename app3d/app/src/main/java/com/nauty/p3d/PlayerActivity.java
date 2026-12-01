@@ -290,6 +290,7 @@ public class PlayerActivity extends Activity
         if (name == null) name = pendingUri.getLastPathSegment();
         mediaKey = name == null ? "" : name;
         itemKey = Recents.keyOf(this, pendingUri, getIntent().getStringExtra(EXTRA_USB_TREE));
+        if (panel != null) panel.setItem(itemKey);
 
         isPhoto = getIntent().getBooleanExtra(EXTRA_PHOTO, false) || looksLikePhoto(pendingUri);
 
@@ -440,6 +441,7 @@ public class PlayerActivity extends Activity
         pendingUri = it.uri;
         mediaKey   = it.name;
         itemKey    = Recents.keyOf(this, pendingUri, getIntent().getStringExtra(EXTRA_USB_TREE));
+        if (panel != null) panel.setItem(itemKey);
 
         // 엔진을 먼저 놓는다. 배치가 바뀌면 패널이 출력면을 갈아끼우는데,
         // 그때 프레임이 들어오고 있으면 서피스를 두고 다투게 된다.

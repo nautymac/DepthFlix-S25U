@@ -112,4 +112,8 @@
     <string name="screen3d_whole_screen">The entire screen is being shared, so 3D cannot be made. Please choose \"Share one app\" again.</string>
     <string name="screen3d_started">In that app, tap the 3D button at the right edge. In 3D, swipe right to left for the menu (source, fill, shape, 3D off). Long-press the button to end.</string>
     <string name="screen3d_rotate">Hold the phone in landscape with the front camera on the left</string>
+    <string name="glass_auto_tilt_on">Auto tilt on</string>
+    <string name="glass_auto_tilt_off">Auto tilt off</string>
+    <string name="glass_auto_menu_open">Auto ‹</string>
+    <string name="glass_auto_menu_closed">Auto ›</string>
 </resources>

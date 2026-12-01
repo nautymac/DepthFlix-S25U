@@ -74,4 +74,7 @@ public interface PanelBackend {
 
     /** Switches AI depth on/off; remembered for every video and photo. */
     default void setAiDepthOn(boolean on) { }
+
+    /** The video / photo now on screen (Recents key: file:path or usb:docId; null for others). */
+    default void setItem(String key) { }
 }

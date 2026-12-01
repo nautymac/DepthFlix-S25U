@@ -303,16 +303,19 @@ final class GlassWeaver implements Stereo3DView.Weaver {
         GLES20.glUniform2f(uSize, width, height);
         GLES20.glUniform1f(uPitch, settings.pitch);
         GLES20.glUniform1f(uSlant, settings.slant);
-        GLES20.glUniform1f(uPhase, settings.phase);
+        EyeTracker.State e = eye;
+        GLES20.glUniform1f(uPhase, settings.phase + AutoTilt.offset(e));   // 자동 기울기
         float k = 0f;
         float st = 0f;
         float st0 = 0f;
         float ex = 0f;
         float ey = 0f;
-        EyeTracker.State e = eye;
         if (settings.tracking && e != null && e.valid && e.zMm > 50f) {
             float mm = pixelMm;
-            k = settings.gap / (e.zMm / mm);
+            // The weave no longer follows the eyes' position (v1.5.4): held still, like a
+            // fixed lenticular weave, 3D stayed steadier than with it following the head.
+            // The camera still gives the distance (stretch) and the eye line (자동 기울기).
+            k = 0f;
             st = Settings.STRETCH_GAP / (e.zMm / mm);
             st0 = Settings.STRETCH_GAP / (Settings.STRETCH_REFERENCE_MM / mm);
             ex = pw / 2f + e.xMm / mm;

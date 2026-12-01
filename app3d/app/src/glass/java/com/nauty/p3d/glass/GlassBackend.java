@@ -59,6 +59,31 @@ public final class GlassBackend implements PanelBackend {
         r.run();
     }
 
+    /** The video / photo on screen (PanelBackend.setItem), and its phase when it opened. */
+    private String item;
+    private float itemPhaseAtOpen = Float.NaN;
+
+    /**
+     * A video or photo opened: use the phase it was last watched with, if it has one.
+     * Without one, the last phase used stays. A change of the phase while it is on screen
+     * is kept for it (ItemPhase), also when the file is later moved to another folder.
+     */
+    @Override
+    public void setItem(String key) {
+        item = key;
+        float p = activity != null ? ItemPhase.get(activity, key) : Float.NaN;
+        if (settings != null && !Float.isNaN(p) && p != settings.phase) {
+            settings.phase = p;
+            settings.save();
+            if (tuner != null) {
+                tuner.setValues(settings.phase, settings.gap, settings.boost, settings.contrast);
+            }
+            Stereo3DView v = gl;
+            if (v != null) v.requestRender();
+        }
+        itemPhaseAtOpen = settings != null ? settings.phase : Float.NaN;
+    }
+
     @Override
     public void attach(Activity a, Stereo3DView view) {
         activity = a;
@@ -95,10 +120,15 @@ public final class GlassBackend implements PanelBackend {
                         s.boost = boost;
                         s.contrast = contrast;
                         s.save();
+                        // This video / photo keeps the phase it was last watched with.
+                        if (s.phase != itemPhaseAtOpen && activity != null) {
+                            ItemPhase.put(activity, item, s.phase);
+                        }
                         Stereo3DView v = gl;
                         if (v != null) v.requestRender();
                     }
                 });
+        tuner.addAutoTilt();
         setupAiDepth(a, view);
         // No line-up button on this bar: it made the bar too big over the picture. The
         // line-up lives in the 3D Fit tool (the "3D 맞추기" button on the list screen).

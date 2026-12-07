@@ -106,6 +106,7 @@
     <string name="conv_behind">behind the screen</string>
     <string name="conv_front">in front of the screen</string>
     <string name="btn_auto_converge">Auto convergence (centre the scene on screen)</string>
+    <string name="btn_conv_source">Convergence: source as is (0)</string>
     <string name="toast_measuring">Measuring parallax…</string>
     <string name="toast_measure_failed">Could not measure the parallax. Try again on a scene with clearer texture.</string>
     <string name="toast_no_parallax_2d">A 2D source has no parallax to measure.</string>

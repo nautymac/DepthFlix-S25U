@@ -59,6 +59,13 @@ final class GlassTuner extends FrameLayout {
     private final float[] min;
     private final float[] max;
     private final float[] value = new float[4];
+    /**
+     * The phase goes round (1 = 0). The phase slider spans half a turn each way of the value the
+     * bar opened with, and the shown number does not jump back at 0.99 → 1 (user, 2026-12-08:
+     * "0.99에서 1로 되면 다시 처음으로 가버려서 문제다"). phaseRaw is that unwrapped number;
+     * value[PHASE] (what is used and saved) is it taken round into 0..1.
+     */
+    private float phaseRaw;
     private final TextView[] text = new TextView[4];
     private final SeekBar[] seek = new SeekBar[4];
     private final Handler repeat = new Handler(Looper.getMainLooper());
@@ -189,6 +196,9 @@ final class GlassTuner extends FrameLayout {
     /** 다른 곳(도구 등)에서 값이 바뀌었을 때 표시를 맞춘다. */
     void setValues(float phase, float gap, float boost, float contrast) {
         value[PHASE] = wrap(phase);
+        // Open: the same phase, nearest to where the slider is; closed: centre it there.
+        if (mode == PHASE_MODE) phaseRaw = nearest(value[PHASE], phaseRaw);
+        else centrePhase();
         value[GAP] = clamp(GAP, gap);
         value[BOOST] = clamp(BOOST, boost);
         value[CONTRAST] = clamp(CONTRAST, contrast);
@@ -302,6 +312,7 @@ final class GlassTuner extends FrameLayout {
         removeCallbacks(autoClose);
         changed = false;
         mode = m;
+        if (m == PHASE_MODE) { centrePhase(); sync(); }
         if (buttonsTaken && m != CLOSED) placeAbove(m == BRIGHT_MODE ? more : toggle);
         panel.setVisibility(m == CLOSED ? GONE : VISIBLE);
         phaseBox.setVisibility(m == PHASE_MODE ? VISIBLE : GONE);
@@ -312,6 +323,13 @@ final class GlassTuner extends FrameLayout {
     }
 
     private void set(int which, float v) {
+        if (which == PHASE) {
+            phaseRaw = v;
+            if (v < min[PHASE] || v > max[PHASE]) {   // − / + past an end: move the window along
+                min[PHASE] = v - 0.5f;
+                max[PHASE] = v + 0.5f;
+            }
+        }
         value[which] = which == PHASE ? wrap(v) : clamp(which, v);
         sync();
         changed = true;
@@ -322,8 +340,9 @@ final class GlassTuner extends FrameLayout {
     private void sync() {
         syncing = true;
         for (int i = 0; i < 4; i++) {
-            text[i].setText(String.format(Locale.US, "%s %.2f", names[i], value[i]));
-            seek[i].setProgress(Math.round((value[i] - min[i]) / (max[i] - min[i]) * SEEK_MAX));
+            float shown = i == PHASE ? phaseRaw : value[i];
+            text[i].setText(String.format(Locale.US, "%s %.2f", names[i], shown));
+            seek[i].setProgress(Math.round((shown - min[i]) / (max[i] - min[i]) * SEEK_MAX));
         }
         syncing = false;
     }
@@ -354,13 +373,13 @@ final class GlassTuner extends FrameLayout {
         b.setBackground(round(0x66FFFFFF));
         final Runnable[] tick = new Runnable[1];
         tick[0] = () -> {
-            set(which, value[which] + sign * STEPS[which]);
+            set(which, (which == PHASE ? phaseRaw : value[which]) + sign * STEPS[which]);
             repeat.postDelayed(tick[0], 80);
         };
         b.setOnTouchListener((v, e) -> {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    set(which, value[which] + sign * STEPS[which]);
+                    set(which, (which == PHASE ? phaseRaw : value[which]) + sign * STEPS[which]);
                     repeat.postDelayed(tick[0], 400);
                     v.setPressed(true);
                     return true;
@@ -407,6 +426,18 @@ final class GlassTuner extends FrameLayout {
 
     private float clamp(int which, float v) {
         return Math.max(min[which], Math.min(max[which], v));
+    }
+
+    /** The slider window: half a turn each way of the phase now. */
+    private void centrePhase() {
+        phaseRaw = value[PHASE];
+        min[PHASE] = phaseRaw - 0.5f;
+        max[PHASE] = phaseRaw + 0.5f;
+    }
+
+    /** The number equal to phase (mod 1) that is nearest to near. */
+    private static float nearest(float phase, float near) {
+        return phase + Math.round(near - phase);
     }
 
     private static float wrap(float p) {

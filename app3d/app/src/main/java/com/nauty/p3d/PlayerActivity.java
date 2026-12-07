@@ -827,31 +827,18 @@ public class PlayerActivity extends Activity
             @Override public void onClick(View v) { cycleAspect(); }
         });
 
-        // 프리셋만으로는 부족하다. 소스를 만든 사람이 임의 비율로 눌러 담은 파일이 있어서
-        // (2.39:1 을 16:10 에 채워 넣은 것 등) 눈으로 맞출 수 있어야 한다.
-        // 1.00 ~ 3.00 을 100 단위로 훑는다. 움직이면 프리셋 대신 이 값이 쓰인다.
-        aspectLabel = label(aspectSliderText());
-        p.addView(aspectLabel);
-        aspectSeek = slider(200, aspectSliderInit(), new OnValue() {
-            @Override public void set(int v) {
-                float a = (100 + v) / 100f;          // 1.00 .. 3.00
-                glView.setAspectOverride(a);
-                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                        .putFloat(KEY_ASPECT + mediaKey, a).apply();
-                if (aspectLabel != null) aspectLabel.setText(aspectSliderText());
-                refreshLabels();
-            }
-        });
-        p.addView(aspectSeek);
+        // 화면 비 미세조정 slider taken off (user, 2026-12-08: not needed); the preset button stays.
 
-        p.addView(label(getString(R.string.lbl_depth)));
-        p.addView(slider(300, 100, new OnValue() {
+        final TextView depthLabel = label(depthText(1f));
+        p.addView(depthLabel);
+        p.addView(fine(slider(300, 100, new OnValue() {
             @Override public void set(int v) {
                 glView.setDepth(v / 100f);
+                depthLabel.setText(depthText(v / 100f));
                 if (panel != null) panel.setConversionStrength(v / 100f);
                 refreshLabels();
             }
-        }));
+        })));
 
         // 수렴 보정.
         //
@@ -863,10 +850,17 @@ public class PlayerActivity extends Activity
         convSeek = slider(CONV_STEPS, convSliderInit(), new OnValue() {
             @Override public void set(int v) { setConvergence(v - CONV_MID, true); }
         });
-        p.addView(convSeek);
+        p.addView(fine(convSeek));
 
-        panelButton(p, getString(R.string.btn_auto_converge), new View.OnClickListener() {
-            @Override public void onClick(View v) { autoConverge(); }
+        // Auto convergence's button replaced (user, 2026-12-08): it could not measure some videos
+        // (the frame grab fails on e.g. .webm), and − / + now tune it. This puts it back to the
+        // source as is; the value is kept per video / photo (KEY_CONV + file name).
+        panelButton(p, getString(R.string.btn_conv_source), new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                convMeasured = null;
+                setConvergence(0f, true);
+                syncConvergenceUi();
+            }
         });
 
         p.addView(header(getString(R.string.hdr_subtitle)));
@@ -908,29 +902,29 @@ public class PlayerActivity extends Activity
         final android.content.SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
 
         p.addView(label(getString(R.string.lbl_sub_size)));
-        p.addView(slider(200, sp.getInt(KEY_SUB_SCALE, 100), new OnValue() {
+        p.addView(fine(slider(200, sp.getInt(KEY_SUB_SCALE, 100), new OnValue() {
             @Override public void set(int v) {
                 subtitleScale = Math.max(0.4f, v / 100f);
                 lastCueText = null;                 // 다시 그리게
                 sp.edit().putInt(KEY_SUB_SCALE, v).apply();
             }
-        }));
+        })));
 
         p.addView(label(getString(R.string.lbl_sub_pos)));
-        p.addView(slider(40, sp.getInt(KEY_SUB_Y, 4), new OnValue() {
+        p.addView(fine(slider(40, sp.getInt(KEY_SUB_Y, 4), new OnValue() {
             @Override public void set(int v) {
                 glView.setSubtitleY(v / 100f);
                 sp.edit().putInt(KEY_SUB_Y, v).apply();
             }
-        }));
+        })));
 
         p.addView(label(getString(R.string.lbl_sub_depth)));
-        p.addView(slider(60, sp.getInt(KEY_SUB_DEPTH, 0), new OnValue() {
+        p.addView(fine(slider(60, sp.getInt(KEY_SUB_DEPTH, 0), new OnValue() {
             @Override public void set(int v) {
                 glView.setSubtitleDepth(v);
                 sp.edit().putInt(KEY_SUB_DEPTH, v).apply();
             }
-        }));
+        })));
 
         // 엔진 선택 버튼은 없다. 영상은 ExoPlayer 하나뿐이다 (VideoEngine 주석 참고).
 
@@ -966,6 +960,61 @@ public class PlayerActivity extends Activity
             @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) { cb.set(p); }
         });
         return s;
+    }
+
+    /**
+     * A settings slider with − / + on either side: one step a tap, more while held (user,
+     * 2026-12-08: fine-tuning by dragging alone was hard). The slider's own listener applies it.
+     */
+    private LinearLayout fine(final SeekBar s) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(fineStep(s, -1, "−"), new LinearLayout.LayoutParams(dp(36), dp(32)));
+        row.addView(s, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(fineStep(s, +1, "+"), new LinearLayout.LayoutParams(dp(36), dp(32)));
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return row;
+    }
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private Button fineStep(final SeekBar s, final int sign, String text) {
+        final Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        final Runnable[] tick = new Runnable[1];
+        tick[0] = new Runnable() {
+            @Override public void run() {
+                s.setProgress(s.getProgress() + sign);
+                b.postDelayed(this, 80);
+            }
+        };
+        b.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, android.view.MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        s.setProgress(s.getProgress() + sign);
+                        b.postDelayed(tick[0], 400);
+                        v.setPressed(true);
+                        return true;
+                    case android.view.MotionEvent.ACTION_UP:
+                    case android.view.MotionEvent.ACTION_CANCEL:
+                        b.removeCallbacks(tick[0]);
+                        v.setPressed(false);
+                        return true;
+                    default:
+                        return true;
+                }
+            }
+        });
+        return b;
+    }
+
+    private String depthText(float d) {
+        return getString(R.string.lbl_depth) + String.format(java.util.Locale.US, " — %.2f", d);
     }
 
     private TextView header(String t) {

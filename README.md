@@ -34,6 +34,13 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
 ![빠른 설정 편집 화면에 있는 DepthFlix의 3D 타일](docs/images/screen3d-tile-add.png)
 
+### v1.5.7에서 바뀐 것
+
+- **위상 막대가 0.99 → 1에서 튀지 않음**: 3D 조절의 위상 막대가 열릴 때 지금 값이 **가운데**에 오고 양쪽으로 반 바퀴씩 움직입니다. 0.99에서 **+**를 눌러도 막대가 처음으로 돌아가지 않고 1.00, 1.01로 이어집니다(위상은 한 바퀴 돌면 같은 값이라 그림도 그대로 이어집니다).
+- **설정 패널 막대마다 −/+**: 수렴 보정(1 px), 깊이(0.01), 자막 크기·위치·깊이 막대 양옆에 **−/+**가 생겼습니다. 한 번 누르면 한 칸, 누르고 있으면 계속 움직입니다. 깊이는 이름 옆에 지금 값이 나옵니다.
+- **수렴: 소스 그대로 (0)**: **수렴 자동** 버튼을 이 버튼으로 바꿨습니다. 수렴 자동은 일부 영상(.webm 등)에서 화면을 뜨지 못해 "시차를 못 쟀다"만 나왔습니다. 수렴 보정값은 영상·사진마다 따로 기억합니다.
+- **화면 비 미세조정 막대 뺌**: **화면 비** 버튼(자동 → 확대해서 채우기 → 16:9 …)은 그대로입니다.
+
 ### v1.5.6에서 바뀐 것
 
 - **3D 버튼이 아래 재생바로**: 그림 오른쪽 위에 떠 있던 **자동 › · 3D 조절** 버튼이 화면을 눌러 나오는 **아래 재생바**로 옮겨졌습니다. 이제 그림 위에는 버튼이 없습니다.
@@ -130,7 +137,6 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 | 기능 | 설명 |
 |---|---|
 | **화면 비** | 설정 › **화면 비** 버튼을 누를 때마다 바뀝니다: 자동 → **확대해서 채우기** → 16:9 → 2.40:1 → 1.85:1 → 4:3 → 꽉 채우기(늘리기). 영상마다 따로 기억합니다. |
-| **화면 비 미세조정** | 슬라이더로 1.00~3.00:1 사이를 직접 맞춥니다. 비율 정보가 틀린 영상용입니다. |
 | **밝기·대비 보정** | 필름 3D는 각 눈에 화소 일부만 가서 어둡습니다. 기본으로 밝기 1.4, 대비 1.15로 올립니다. 3D 조절 바에서 바꿀 수 있습니다. |
 | **정중앙 배치** | 카메라 구멍과 상관없이 그림을 화면 정중앙에 같은 여백으로 놓습니다. |
 
@@ -150,8 +156,8 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 | **소스** | 2D / SBS / TB(half·full)를 직접 고릅니다. 고른 값은 그 파일에 기억됩니다. |
 | **출력** | 3D 출력 / 2D 출력. |
 | **좌우반전** | 두 눈 그림을 바꿉니다(앞뒤가 뒤집혀 보이는 SBS용). |
-| **깊이** | 2D→3D 입체감 세기. |
-| **수렴 보정** | 그림 전체를 화면 앞뒤로 옮깁니다. **수렴 자동**은 장면 중심을 화면 면에 맞춥니다. |
+| **깊이** | 2D→3D 입체감 세기(값이 이름 옆에 나옵니다). |
+| **수렴 보정** | 그림 전체를 화면 앞뒤로 옮깁니다. **−/+**로 1 px씩 맞추고, **소스 그대로 (0)**로 되돌립니다. 영상·사진마다 따로 기억합니다. |
 | **자막** | 자막 선택, 크기, 위치(아래에서 올림), 깊이(앞으로 튀어나옴). |
 | **오디오 트랙** | 여러 소리 트랙 중 고르기. |
 | **파일 삭제** | 보고 있는 파일을 지웁니다(되돌릴 수 없음). |
@@ -333,6 +339,13 @@ Put the **3D** tile in the Quick Settings panel (swipe down from the top of the 
 
 ![The DepthFlix 3D tile in the Quick Settings edit screen](docs/images/screen3d-tile-add.png)
 
+### What's new in v1.5.7
+
+- **The phase slider no longer jumps at 0.99 → 1**: 3D tune's phase slider opens **centred** on the current value and goes half a turn each way. Pressing **+** at 0.99 carries on to 1.00, 1.01 instead of jumping back to the start (the phase goes round, so the picture carries on too).
+- **−/+ on every Settings slider**: Convergence (1 px), Depth (0.01), and subtitle size, position and depth now have **−/+** on either side: one step a tap, more while held. Depth shows its value next to its name.
+- **Convergence: Source as is (0)** replaces **Auto convergence**, which could not grab a frame from some videos (.webm and others) and only said it could not measure. Convergence is kept per video and photo.
+- **Aspect fine-tune slider removed**: the **Aspect** button (auto → zoom to fill → 16:9 …) stays.
+
 ### What's new in v1.5.6
 
 - **The 3D buttons moved to the play bar**: **Auto › · 3D tune**, which floated at the picture's top right, are now on the **play bar at the bottom** (tap the picture to show it). Nothing sits over the picture any more.
@@ -429,7 +442,6 @@ Put the **3D** tile in the Quick Settings panel (swipe down from the top of the 
 | Feature | What it does |
 |---|---|
 | **Aspect** | Settings › **Aspect** steps through: auto → **zoom to fill** → 16:9 → 2.40:1 → 1.85:1 → 4:3 → fill (stretch). Remembered per file. |
-| **Aspect fine-tune** | A slider from 1.00 to 3.00:1, for videos whose aspect information is wrong. |
 | **Brightness and contrast lift** | Film 3D is dimmer because each eye gets only part of the pixels. Lifted by default (brightness 1.4, contrast 1.15); change it on the 3D tune bar. |
 | **Dead-centre placement** | The picture sits in the exact centre of the panel with equal bars, whatever the camera cutout does to the window. |
 
@@ -449,8 +461,8 @@ The bar opens right above the button you tapped. Saved, and shared with the 3D s
 | **Source** | Pick 2D / SBS / TB (half, full) by hand; remembered for that file. |
 | **Output** | 3D or 2D output. |
 | **Swap L/R** | Swaps the two eyes' pictures (for SBS that looks inside-out). |
-| **Depth** | Strength of the 2D→3D depth. |
-| **Convergence** | Moves the whole picture in front of or behind the screen; **Auto convergence** puts the centre of the scene on the screen plane. |
+| **Depth** | Strength of the 2D→3D depth (its value shows next to the name). |
+| **Convergence** | Moves the whole picture in front of or behind the screen. **−/+** move it 1 px at a time; **Source as is (0)** resets it. Kept per video and photo. |
 | **Subtitles** | Choose, size, position (raise from the bottom), depth (how far they float out). |
 | **Audio track** | Choose among sound tracks. |
 | **Delete file** | Deletes the file being shown (cannot be undone). |

@@ -104,6 +104,7 @@
     <string name="conv_behind">화면 뒤로</string>
     <string name="conv_front">화면 앞으로</string>
     <string name="btn_auto_converge">수렴 자동 (장면 중심을 화면에)</string>
+    <string name="btn_conv_source">수렴: 소스 그대로 (0)</string>
     <string name="toast_measuring">시차를 재는 중…</string>
     <string name="toast_measure_failed">시차를 재지 못했습니다. 무늬가 뚜렷한 장면에서 다시 눌러보세요.</string>
     <string name="toast_no_parallax_2d">2D 소스에는 잴 시차가 없습니다.</string>

@@ -35,6 +35,10 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
 ![빠른 설정 편집 화면에 있는 DepthFlix의 3D 타일](docs/images/screen3d-tile-add.png)
 
+### v1.5.5에서 바뀐 것
+
+- **사진 이름 알림 없앰**: ◀◀ ▶▶로 사진을 넘길 때마다 메뉴 위에 "몇 번째 / 파일 이름" 알림이 떠서 그림을 가렸습니다. 이제 알림은 뜨지 않습니다. 몇 번째 사진인지는 재생바에, 파일 이름은 재생바의 **설정 버튼 오른쪽**에 한 줄로 나옵니다(길면 끝을 줄임).
+
 ### v1.5.4에서 바뀐 것
 
 - **자동 기울기 (새 기능)**: 폰을 핸들처럼 좌우로 2~3°만 돌리거나 고개를 기울여도 3D가 깨지던 것을 줄였습니다. 앞카메라가 두 눈을 잇는 선의 기울기를 읽어, 그만큼 위상을 저절로 옮깁니다. **처음부터 켜져 있습니다.**
@@ -313,6 +317,10 @@ Put the **3D** tile in the Quick Settings panel (swipe down from the top of the 
   - In the panel's **edit** screen (the pencil), find **DepthFlix › 3D** and drag it in.
 
 ![The DepthFlix 3D tile in the Quick Settings edit screen](docs/images/screen3d-tile-add.png)
+
+### What's new in v1.5.5
+
+- **No more photo name pop-up**: moving to another photo with ◀◀ ▶▶ showed "n / N  file name" over the menu every time, covering the picture. Nothing pops up now: the photo number is on the play bar, and the file name sits on the play bar **right of Settings** (one line, shortened if long).
 
 ### What's new in v1.5.4
 

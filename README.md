@@ -104,7 +104,7 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 | **자동 판별** | SBS·TB(half·full)·2D를 그림의 화소로 판별합니다. 아주 넓은 영상(32:9 등)은 해상도만으로 SBS로 봅니다. 틀리면 설정에서 직접 고르고, **↺ 자동 판별로 되돌리기**로 되돌립니다. |
 | **AI 깊이 (2D→3D)** | 2D 영상·사진을 AI 깊이로 3D로 만듭니다. **처음에는 꺼져 있습니다.** 아래 재생바의 **AI 깊이 꺼짐/켜짐** 버튼으로 켜고 끕니다(모든 영상에 공통으로 기억). 꺼져 있으면 예전 기울기 방식입니다. 입체감 세기는 설정의 **깊이** 슬라이더로 조절합니다. 모델을 불러오는 첫 1초 남짓, 또는 모델을 쓸 수 없을 때는 예전 기울기 방식으로 보입니다. |
 | **3D ↔ 2D** | 화면을 한 번 터치하면 3D와 2D가 바뀝니다. 2D일 때는 카메라(눈 추적)도 꺼집니다. |
-| **사진** | 목록 위 **사진 보기**로 바꾸면 폴더별 사진을 3D로 봅니다. 아래 ◀◀ ▶▶로 이전·다음 사진으로 넘깁니다. 화면을 **좌우로 밀어도** 넘어갑니다(왼쪽으로 밀면 다음 사진). 밀어서 넘길 때는 파일 이름이 뜨지 않습니다. |
+| **사진** | 목록 위 **사진 보기**로 바꾸면 폴더별 사진을 3D로 봅니다. 아래 ◀◀ ▶▶로 이전·다음 사진으로 넘깁니다. 화면을 **좌우로 밀어도** 넘어갑니다(왼쪽으로 밀면 다음 사진). 넘길 때 그림 위에 알림이 뜨지 않고, 몇 번째 사진인지와 파일 이름은 아래 재생바(설정 버튼 오른쪽)에 나옵니다. |
 
 **화면**
 
@@ -383,7 +383,7 @@ Put the **3D** tile in the Quick Settings panel (swipe down from the top of the 
 | **Auto detection** | Tells SBS, TB (half and full) and 2D apart from the pixels; very wide videos (32:9 and the like) are SBS by their size alone. If it is wrong, pick the layout in Settings; **↺ Back to automatic detection** undoes that. |
 | **AI depth (2D→3D)** | 2D videos and photos get their 3D from AI depth. **It starts off.** The **AI depth off/on** button on the play bar turns it on and off (one choice for every video); off means the old tilt. Set the strength with the **Depth** slider in Settings. For the first second or so while the model loads, or if it cannot run, the old tilt is used. |
 | **3D ↔ 2D** | Tap the screen once. In 2D the camera (eye tracking) is off too. |
-| **Photos** | Switch the list to **Photos** to browse photo folders in 3D; ◀◀ ▶▶ at the bottom go to the previous/next photo. You can also **swipe left or right** on the picture (left = next); a swipe does not pop up the file name. |
+| **Photos** | Switch the list to **Photos** to browse photo folders in 3D; ◀◀ ▶▶ at the bottom go to the previous/next photo. You can also **swipe left or right** on the picture (left = next). Nothing pops up over the picture: the photo number and file name are on the play bar (right of Settings). |
 
 **Picture**
 

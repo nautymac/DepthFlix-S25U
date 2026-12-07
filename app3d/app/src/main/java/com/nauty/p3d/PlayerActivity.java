@@ -133,6 +133,8 @@ public class PlayerActivity extends Activity
     private Button btnPlay, btnList, btnSettings;
     private SeekBar seekBar;
     private TextView timeText;
+    /** 사진 이름: 설정 버튼 오른쪽 빈자리에 (넘길 때마다 메뉴 위에 뜨던 알림 대신, 2026-12-07). */
+    private TextView nameText;
 
     // 설정 패널
     private View settingsPanel;
@@ -455,10 +457,8 @@ public class PlayerActivity extends Activity
         applySavedGeometryPrefs();
         videoFile = resolveMediaFile(pendingUri);
 
-        if (!quiet) {
-            Toast.makeText(this, (photoIndex + 1) + " / " + n + "  " + it.name,
-                    Toast.LENGTH_SHORT).show();
-        }
+        // 몇 번째 장인지와 이름은 재생바에 있다 (timeText, nameText). 메뉴 위에 뜨던
+        // 알림은 넘길 때마다 거슬렸다 (사용자, 2026-12-07).
         beginPhoto();
         refreshLabels();
     }
@@ -642,6 +642,19 @@ public class PlayerActivity extends Activity
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         gp.leftMargin = dp(12);
         bottomBar.addView(btnSettings, gp);
+
+        // 사진일 때만: 설정 오른쪽 남는 자리에 파일 이름 (길면 끝을 줄인다).
+        nameText = new TextView(this);
+        nameText.setTextColor(Color.WHITE);
+        nameText.setTextSize(14f);
+        nameText.setSingleLine(true);
+        nameText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        nameText.setVisibility(View.GONE);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        np.leftMargin = dp(12);
+        np.rightMargin = dp(8);
+        bottomBar.addView(nameText, np);
 
         return bottomBar;
     }
@@ -1674,6 +1687,12 @@ public class PlayerActivity extends Activity
             int n = photos == null ? 0 : photos.size();
             timeText.setText(n == 0 || photoIndex < 0
                     ? getString(R.string.photo_label) : (photoIndex + 1) + " / " + n);
+            if (nameText != null) {
+                nameText.setText(mediaKey == null ? "" : mediaKey);
+                nameText.setVisibility(View.VISIBLE);
+            }
+        } else if (nameText != null) {
+            nameText.setVisibility(View.GONE);
         }
 
         if (btnSource == null || btnSwap == null) return;   // 패널 구성 전이면 건너뛴다

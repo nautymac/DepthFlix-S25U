@@ -143,8 +143,8 @@ public class MainActivity extends Activity {
             ((LinearLayout.LayoutParams) setup.getLayoutParams()).weight = 0.7f;
             setupButton = setup;
             showSetupForOrientation(getResources().getConfiguration());
-            // Screen 3D: any app's picture in 3D. The class and its label live in the glass
-            // source set, so both are looked up by name.
+            // Screen 3D (trial, private build only): any app's picture in 3D. The class and
+            // its label exist only where the trial is built in, so both are looked up by name.
             int label = getResources().getIdentifier("screen3d_title", "string", getPackageName());
             boolean hasScreen3d = false;
             try {
@@ -419,7 +419,17 @@ public class MainActivity extends Activity {
         }
         crumb.setText(getString(R.string.crumb_in_folder,
                 MediaLibrary.shortPath(this, openFolder), items.size()));
+        // 이 폴더에서 마지막으로 본 사진 / 영상: 표시하고, 새로 연 폴더면 그 자리로 간다.
+        int lastAt = -1;
+        String lastKey = Recents.folderLastKey(this, false, openFolder, photo);
+        for (int i = 0; lastKey != null && i < items.size(); i++) {
+            if (lastKey.equals(Recents.fileKey(items.get(i).path))) { lastAt = i; break; }
+        }
+        if (lastAt >= 0) display.set(lastAt, display.get(lastAt) + "   "
+                + getString(photo ? R.string.folder_last_mark : R.string.folder_last_mark_video));
+        boolean freshView = !sameView();
         show(display, getString(R.string.empty_folder));
+        if (lastAt >= 0 && freshView && focusRecent == null) list.setSelection(Math.max(0, lastAt - 2));
         if (focusRecent != null) {
             List<String> keys = new ArrayList<>();
             for (MediaLibrary.Item it : items) keys.add(Recents.fileKey(it.path));
@@ -1413,11 +1423,33 @@ public class MainActivity extends Activity {
                             }
                         }
                         crumb.setText(getString(R.string.crumb_in_folder, crumbText, files));
+                        // 이 USB 폴더에서 마지막으로 본 사진과 영상 (기기 폴더와 같게).
+                        // USB 목록은 둘을 함께 보이므로 둘 다 표시하고, 더 나중에 본 쪽으로 간다.
+                        String photoKey = Recents.folderLastKey(MainActivity.this, true, here[0], true);
+                        String videoKey = Recents.folderLastKey(MainActivity.this, true, here[0], false);
+                        int photoAt = -1, videoAt = -1;
+                        for (int i = 0; i < entries.size(); i++) {
+                            UsbLibrary.Entry e = entries.get(i);
+                            if (e.dir) continue;
+                            String k = Recents.usbKey(e.docId);
+                            if (photoAt < 0 && k.equals(photoKey)) photoAt = i;
+                            if (videoAt < 0 && k.equals(videoKey)) videoAt = i;
+                        }
+                        if (photoAt >= 0) display.set(photoAt, display.get(photoAt) + "   " + getString(R.string.folder_last_mark));
+                        if (videoAt >= 0) display.set(videoAt, display.get(videoAt) + "   " + getString(R.string.folder_last_mark_video));
+                        int lastAt = photoAt;
+                        if (videoAt >= 0 && (photoAt < 0
+                                || Recents.folderLastTime(MainActivity.this, true, here[0], false)
+                                > Recents.folderLastTime(MainActivity.this, true, here[0], true))) {
+                            lastAt = videoAt;
+                        }
                         openFolder = null;
                         show(display, getString(R.string.usb_empty));
                         // 다른 USB 폴더로 옮겼으면 맨 위부터. 플레이어에서 돌아온 같은
                         // 폴더면 보던 자리 그대로 (show 의 sameView 는 USB 폴더를 모른다).
-                        if (!here[0].equals(usbShownDoc)) list.setSelection(0);
+                        if (!here[0].equals(usbShownDoc)) {
+                            list.setSelection(lastAt >= 0 && focusRecent == null ? Math.max(0, lastAt - 2) : 0);
+                        }
                         usbShownDoc = here[0];
                         if (focusRecent != null) {
                             List<String> keys = new ArrayList<>();

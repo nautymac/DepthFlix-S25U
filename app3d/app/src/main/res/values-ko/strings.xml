@@ -169,4 +169,6 @@
     <string name="usb_not_attached">연결된 USB가 없습니다.</string>
     <string name="glass_setup">3D 맞추기</string>
     <string name="usb_empty">여기에는 영상이나 사진이 없습니다.</string>
+    <string name="folder_last_mark">◀ 마지막으로 본 사진</string>
+    <string name="folder_last_mark_video">◀ 마지막으로 본 영상</string>
 </resources>

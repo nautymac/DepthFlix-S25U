@@ -133,6 +133,8 @@ public class PlayerActivity extends Activity
     private Button btnPlay, btnList, btnSettings;
     private SeekBar seekBar;
     private TextView timeText;
+    /** 마지막 터치가 톡 누르기였나 (밀기는 재생바를 열지 않는다). */
+    private boolean lastTouchWasTap;
     /** 사진 이름: 설정 버튼 오른쪽 빈자리에 (넘길 때마다 메뉴 위에 뜨던 알림 대신, 2026-12-07). */
     private TextView nameText;
 
@@ -231,15 +233,22 @@ public class PlayerActivity extends Activity
         settingsPanel = buildSettingsPanel();
         settingsPanel.setVisibility(View.GONE);
         settingsPanel.setPadding(0, 0, 0, navH);
+        if (compactUi) {
+            compactPanel((ViewGroup) settingsPanel);
+            View inner = ((ViewGroup) settingsPanel).getChildAt(0);
+            inner.setPadding(dp(10), dp(8), dp(10), dp(8));
+        }
         root.addView(settingsPanel, new FrameLayout.LayoutParams(
-                dp(300), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
+                dp(compactUi ? 250 : 300), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
 
         tapTarget.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 hideSystemUi();      // 네비게이션 바가 올라와 있으면 다시 내린다
                 if (settingsPanel.getVisibility() == View.VISIBLE) {
                     settingsPanel.setVisibility(View.GONE);
-                } else {
+                } else if (lastTouchWasTap) {
+                    // 톡 누른 것만 재생바를 여닫는다. 밀다 만 것(짧거나 비스듬히 민 것)이
+                    // 누르기로 잡혀 사진을 넘길 때마다 메뉴가 뜨던 것 (사용자, 2026-12-07).
                     bottomBar.setVisibility(
                             bottomBar.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
                 }
@@ -250,25 +259,32 @@ public class PlayerActivity extends Activity
         // (그림만 이어서 보려는 것이라 글자가 방해된다). 톡 누르기는 그대로 재생바를 여닫는다.
         tapTarget.setOnTouchListener(new View.OnTouchListener() {
             private float downX, downY;
+            private long downMs;
             private boolean tracking;
 
             @Override public boolean onTouch(View v, android.view.MotionEvent e) {
-                if (!isPhoto) return false;
                 switch (e.getActionMasked()) {
                     case android.view.MotionEvent.ACTION_DOWN:
                         downX = e.getX();
                         downY = e.getY();
+                        downMs = e.getEventTime();
                         tracking = true;
+                        lastTouchWasTap = false;
                         break;
                     case android.view.MotionEvent.ACTION_POINTER_DOWN:
                     case android.view.MotionEvent.ACTION_CANCEL:
-                        tracking = false;   // 두 손가락이나 취소는 넘기기가 아니다
+                        tracking = false;   // 두 손가락이나 취소는 넘기기도 누르기도 아니다
+                        lastTouchWasTap = false;
                         break;
                     case android.view.MotionEvent.ACTION_UP: {
                         if (!tracking) break;
                         tracking = false;
                         float dx = e.getX() - downX;
                         float dy = e.getY() - downY;
+                        // 누르기: 손가락이 거의 안 움직이고 금방 뗀 것만.
+                        lastTouchWasTap = Math.hypot(dx, dy) < dp(16)
+                                && e.getEventTime() - downMs < 400;
+                        if (!isPhoto) break;
                         boolean swipe = Math.abs(dx) >= dp(60) && Math.abs(dx) > 2f * Math.abs(dy);
                         if (swipe && photos != null && photos.size() > 1) {
                             // 누르기로 처리되지 않게 여기서 끝낸다 (재생바가 같이 열리지 않도록).
@@ -603,22 +619,30 @@ public class PlayerActivity extends Activity
         bottomBar.addView(timeText, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // AI depth on/off (S25 Ultra): 2D videos and photos get their 3D from a depth model.
-        if (panel != null && panel.hasAiDepth()) {
-            final Button ai = new Button(this);
-            ai.setAllCaps(false);
-            ai.setText(panel.isAiDepthOn() ? R.string.btn_ai_depth_on : R.string.btn_ai_depth_off);
-            ai.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    boolean on = !panel.isAiDepthOn();
-                    panel.setAiDepthOn(on);
-                    ai.setText(on ? R.string.btn_ai_depth_on : R.string.btn_ai_depth_off);
+        // S25 film: the 3D buttons (자동, 밝기, 3D 조절) live here, where AI depth
+        // on/off was, instead of over the picture's top right (user, 2026-12-07).
+        android.view.View tune = panel != null ? panel.tuneButtons() : null;
+        compactUi = tune != null;
+        if (tune != null) {
+            // With them here the bar is full: the list / skip / pause buttons go compact so
+            // 설정 stays on screen (user, 2026-12-07). S25 film only; other devices unchanged.
+            for (int i = 0; i < bottomBar.getChildCount(); i++) {
+                View c = bottomBar.getChildAt(i);
+                if (c instanceof Button) {
+                    // 목록 / ◀◀ / ❚❚ / ▶▶ in the bar's one style (see compact).
+                    Button bt = (Button) c;
+                    compact(bt);
+                    // ◀◀ ❚❚ ▶▶: the glyphs a little larger (they read small), same button height.
+                    if (bt != btnList) bt.setTextSize(15.5f);
                 }
-            });
-            LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(
+            }
+            sp.leftMargin = dp(6);
+            sp.rightMargin = dp(6);
+            timeText.setTextSize(13f);
+            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            ap.leftMargin = dp(12);
-            bottomBar.addView(ai, ap);
+            tp.leftMargin = dp(6);
+            bottomBar.addView(tune, tp);
         }
 
         btnSettings = new Button(this);
@@ -640,7 +664,8 @@ public class PlayerActivity extends Activity
         });
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        gp.leftMargin = dp(12);
+        gp.leftMargin = dp(tune != null ? 6 : 12);
+        if (tune != null) compact(btnSettings);
         bottomBar.addView(btnSettings, gp);
 
         // 사진일 때만: 설정 오른쪽 남는 자리에 파일 이름 (길면 끝을 줄인다).
@@ -657,6 +682,64 @@ public class PlayerActivity extends Activity
         bottomBar.addView(nameText, np);
 
         return bottomBar;
+    }
+
+    /** S25 film: the bottom bar carries the 3D buttons, so it and 설정 are drawn smaller. */
+    private boolean compactUi;
+
+    /** Settings panel buttons a little smaller (S25 film, user 2026-12-07), nested rows too. */
+    private void compactPanel(ViewGroup g) {
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (c instanceof Button) {
+                // The stock button frame leaves empty space above and below each one ("공백이
+                // 너무 많어"): a plain rounded background, a small gap between buttons.
+                Button b = (Button) c;
+                b.setTextSize(13f);
+                b.setTextColor(Color.WHITE);
+                b.setMinHeight(0);
+                b.setMinimumHeight(dp(32));
+                b.setPadding(dp(8), dp(4), dp(8), dp(4));
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setColor(0xFF3A4048);
+                bg.setCornerRadius(dp(6));
+                b.setBackground(bg);
+                b.setStateListAnimator(null);
+                if (b.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                    LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
+                    lp.topMargin = dp(3);
+                    if (lp.width != ViewGroup.LayoutParams.MATCH_PARENT) lp.rightMargin = dp(3);
+                }
+            } else if (c instanceof ViewGroup) {
+                compactPanel((ViewGroup) c);
+            } else if (c instanceof TextView) {
+                c.setPadding(c.getPaddingLeft(), Math.min(c.getPaddingTop(), dp(4)),
+                        c.getPaddingRight(), c.getPaddingBottom());
+            }
+        }
+    }
+
+    /** A bar button only as wide as its text (S25 film's crowded bar). */
+    private void compact(Button b) {
+        // One style for every button in the S25 bar (user, 2026-12-07: "일관성 있게"): 32dp
+        // high, 13sp, the plain grey rounded background the 3D buttons and 설정 panel use.
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setMinHeight(0);
+        b.setMinimumHeight(dp(32));
+        b.setPadding(dp(8), 0, dp(8), 0);
+        b.setTextSize(13f);
+        b.setTextColor(Color.WHITE);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF3A4048);
+        bg.setCornerRadius(dp(8));
+        b.setBackground(bg);
+        b.setStateListAnimator(null);
+        if (b.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
+            lp.height = dp(32);
+            lp.rightMargin = dp(4);
+        }
     }
 
     /** 빠른 이동 버튼. 짧게 누르면 short, 길게 누르면 long 만큼 이동한다. */

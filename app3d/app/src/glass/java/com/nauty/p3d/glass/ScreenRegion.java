@@ -14,6 +14,10 @@ import java.nio.ByteBuffer;
 final class ScreenRegion {
     static final int SRC_AUTO = 0;
     static final int SRC_16_9 = 1;
+    /**
+     * Full SBS 32:9 (2026-12-07; was the whole capture, which never worked: a full-SBS video
+     * sits at 3120x877 with bars above and below, and the bars made each eye flat).
+     */
     static final int SRC_FULL = 2;
     static final int SRC_COUNT = 3;
 
@@ -186,6 +190,8 @@ final class ScreenRegion {
     void source(int srcMode, int capW, int capH, int[] out) {
         if (srcMode == SRC_16_9) {
             inside(16f / 9f, capW, capH, out);
+        } else if (srcMode == SRC_FULL) {
+            inside(32f / 9f, capW, capH, out);   // 3120x877 here: each eye 16:9 (full SBS)
         } else if (srcMode == SRC_AUTO && autoW > 0 && autoW <= capW && autoH <= capH) {
             out[0] = autoW;
             out[1] = autoH;

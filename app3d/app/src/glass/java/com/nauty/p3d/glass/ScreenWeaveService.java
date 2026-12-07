@@ -121,12 +121,13 @@ public final class ScreenWeaveService extends Service {
     private LinearLayout bar;
     private Button aspectButton;
     private Button srcButton;
-    private Button modeButton;
     private TextView boostLabel;
     private TextView phaseLabel;
+    private Button swapButton;
+    /** 좌우 바꾸기 for Screen 3D only (on top of the player's eye order). */
+    private boolean screenSwap;
     private TextView contrastLabel;
     /** AI 3D: the depth model (made the first time AI 3D is chosen). */
-    private volatile DepthEngine depthEngine;
     private volatile int mode;
     private SurfaceTexture captureTexture;
     private Surface captureSurface;
@@ -229,15 +230,16 @@ public final class ScreenWeaveService extends Service {
         // all of it. (The button was taken out for a moment on 2026-11-22 and put back the
         // same morning: without it the picture broke for the user.)
         srcMode = prefs.getInt("src", ScreenRegion.SRC_AUTO);
-        if (srcMode < 0 || srcMode >= ScreenRegion.SRC_COUNT) srcMode = ScreenRegion.SRC_AUTO;
+        if (srcMode != ScreenRegion.SRC_FULL) srcMode = ScreenRegion.SRC_16_9;   // no 자동 any more
         aspect = prefs.getInt("aspect", 0);
         if (aspect < 0 || aspect >= ASPECTS.length) aspect = 0;
-        mode = prefs.getInt("mode", MODE_SBS);
+        mode = MODE_SBS;   // AI 3D removed (v1.5.6)
         DisplayMetrics m = realMetrics();
         pixelMm = 25.4f / m.xdpi;
         densityDpi = m.densityDpi;
         settings = new Settings(this);
         AutoTilt.init(this);
+        useScreenLens();
         weaver = new GlassWeaver(settings, pixelMm,
                 Math.max(m.widthPixels, m.heightPixels), Math.min(m.widthPixels, m.heightPixels), true);
         tracker = new EyeTracker(this, settings, new EyeTracker.Listener() {
@@ -281,9 +283,6 @@ public final class ScreenWeaveService extends Service {
             bubble = null;
         }
         if (dm != null) dm.unregisterDisplayListener(displayListener);
-        DepthEngine de = depthEngine;
-        depthEngine = null;
-        if (de != null) de.close();
         if (virtualDisplay != null) {
             virtualDisplay.release();
             virtualDisplay = null;
@@ -503,8 +502,8 @@ public final class ScreenWeaveService extends Service {
                 captureH = contentH > 0 ? contentH : m.heightPixels;
             }
             settings = new Settings(this);   // the tool may have changed the values
+            useScreenLens();
             weaver.setSettings(settings);
-            if (mode == MODE_AI) ensureDepthEngine();
 
             final GLSurfaceView v = new GLSurfaceView(this);
             v.setEGLContextClientVersion(2);
@@ -637,16 +636,12 @@ public final class ScreenWeaveService extends Service {
             bg.setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});   // round on the inner side
             col.setBackground(bg);
 
-            modeButton = barButton(col, 1f, new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    mode = mode == MODE_SBS ? MODE_AI : MODE_SBS;
-                    if (mode == MODE_AI) ensureDepthEngine();
-                    changed();
-                }
-            });
+            // 방식 (SBS 3D / AI 3D) removed with AI depth (v1.5.6): SBS only.
             srcButton = barButton(col, 1f, new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    srcMode = (srcMode + 1) % ScreenRegion.SRC_COUNT;
+                    // 16:9 <-> Full SBS 32:9 only: 자동 mostly fell back to the whole screen,
+                    // which never worked (user, 2026-12-07: "한번도 사용한 적이 없다").
+                    srcMode = srcMode == ScreenRegion.SRC_16_9 ? ScreenRegion.SRC_FULL : ScreenRegion.SRC_16_9;
                     changed();
                 }
             });
@@ -657,9 +652,9 @@ public final class ScreenWeaveService extends Service {
                     changed();
                 }
             });
-            // Brightness, phase and contrast are the lens values the player and the 3D Fit
-            // tool use: changed here, they are saved for all three (as the player's 3D tune
-            // bar does).
+            // Brightness and contrast are shared with the player and the 3D Fit tool. The phase
+            // and 좌우 바꾸기 are Screen 3D's own (user, 2026-12-07): a source with its eyes the
+            // other way round needed phase 0 here, which also moved the player's default.
             boostLabel = barSlider(col, GlassTuner.MIN_BOOST, GlassTuner.MAX_BOOST, settings.boost,
                     new SliderListener() {
                         @Override public void onValue(float v) { settings.boost = v; }
@@ -668,15 +663,32 @@ public final class ScreenWeaveService extends Service {
                     new SliderListener() {
                         @Override public void onValue(float v) { settings.contrast = v; }
                     });
-            phaseLabel = barSlider(col, 0f, 1f, settings.phase,
+            // The phase goes round (1 = 0): the slider is centred on the value the menu opened
+            // with, half a turn each way, so a value near 0 or 1 is never at an end
+            // (user, 2026-12-07). The menu is rebuilt each time it opens, so it re-centres.
+            final float centre = settings.phase;
+            phaseLabel = barSlider(col, centre - 0.5f, centre + 0.5f, centre,
                     new SliderListener() {
-                        @Override public void onValue(float v) { settings.phase = v; }
+                        @Override public void onValue(float v) {
+                            float w = v % 1f;
+                            settings.phase = w < 0f ? w + 1f : w;
+                        }
                     });
+            swapButton = barButton(col, 1f, new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    screenSwap = !screenSwap;
+                    settings.swap = !settings.swap;
+                    prefs.edit().putBoolean("swap", screenSwap).apply();
+                    changed();
+                }
+            });
             barButton(col, 1f, new View.OnClickListener() {
                 @Override public void onClick(View v) { setWeave(false); }
             }).setText(R.string.screen3d_off);
 
-            final int width = (int) (236 * d);
+            // Narrower (user, 2026-12-07: "인터페이스가 너무 넓어"); the sliders get the whole
+            // width under their label instead of sharing a row with it.
+            final int width = (int) (180 * d);
             WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                     width, WindowManager.LayoutParams.WRAP_CONTENT,
                     overlayType(),
@@ -684,6 +696,9 @@ public final class ScreenWeaveService extends Service {
                             | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                     PixelFormat.TRANSLUCENT);
             lp.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+            // Left of the navigation buttons (back / home / recents sit on the right edge in
+            // this orientation and covered the menu's right side; user, 2026-12-07).
+            lp.x = rightBarInset();
             try {
                 wm.addView(col, lp);
             } catch (RuntimeException e) {
@@ -696,6 +711,22 @@ public final class ScreenWeaveService extends Service {
         }
         updateBarLabels();
         main.postDelayed(hideBar, BAR_HIDE_MS);
+    }
+
+    /** Width of the system bars / cutout on the right edge (pixels), shown or not. */
+    private int rightBarInset() {
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            try {
+                android.graphics.Insets in = wm.getCurrentWindowMetrics().getWindowInsets()
+                        .getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars()
+                                | android.view.WindowInsets.Type.displayCutout());
+                Log.i(TAG, "menu: right inset " + in.right);
+                return in.right;
+            } catch (RuntimeException e) {
+                Log.w(TAG, "insets", e);
+            }
+        }
+        return (int) (48 * getResources().getDisplayMetrics().density);
     }
 
     private LinearLayout barRow(LinearLayout col) {
@@ -720,15 +751,16 @@ public final class ScreenWeaveService extends Service {
                                final SliderListener l) {
         float d = getResources().getDisplayMetrics().density;
         LinearLayout row = barRow(col);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight((int) (40 * d));
+        row.setOrientation(LinearLayout.VERTICAL);   // label above, slider the whole width
+        row.setPadding(0, (int) (4 * d), 0, 0);
         TextView label = new TextView(this);
         label.setTextColor(0xFFFFFFFF);
-        label.setTextSize(13);
+        label.setTextSize(12);
         label.setPadding((int) (6 * d), 0, 0, 0);
-        row.addView(label, new LinearLayout.LayoutParams((int) (104 * d),
+        row.addView(label, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
         android.widget.SeekBar bar = new android.widget.SeekBar(this);
+        bar.setPadding((int) (10 * d), 0, (int) (10 * d), 0);
         bar.setMax(SLIDER_MAX);
         bar.setProgress(Math.round((Math.max(min, Math.min(max, value)) - min) / (max - min) * SLIDER_MAX));
         bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
@@ -745,39 +777,21 @@ public final class ScreenWeaveService extends Service {
             }
 
             @Override public void onStopTrackingTouch(android.widget.SeekBar s) {
-                settings.save();
+                saveLens();
                 Log.i(TAG, String.format(Locale.US, "menu: boost %.2f, phase %.2f, contrast %.2f",
                         settings.boost, settings.phase, settings.contrast));
                 main.removeCallbacks(hideBar);
                 main.postDelayed(hideBar, BAR_AFTER_SET_MS);
             }
         });
-        row.addView(bar, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(bar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (28 * d)));
         return label;
-    }
-
-    /** Main thread: the depth model for AI 3D, loaded once. */
-    private void ensureDepthEngine() {
-        if (depthEngine != null) return;
-        DepthEngine e = new DepthEngine(this, new DepthEngine.Listener() {
-            @Override public void onStatus(String text) {
-                if (text != null) Log.i(TAG, "AI depth: " + text);
-                main.post(refreshBar);
-            }
-
-            @Override public void onDepth() {
-                GLSurfaceView v = gl;
-                if (v != null) v.requestRender();
-            }
-        });
-        e.setModel(DepthEngine.Model.DA2);
-        depthEngine = e;
     }
 
     private Button barButton(LinearLayout into, float weight, View.OnClickListener l) {
         Button b = new Button(this);
         b.setAllCaps(false);
-        b.setTextSize(13);
+        b.setTextSize(12);
         float d = getResources().getDisplayMetrics().density;
         b.setMinHeight(0);
         b.setMinimumHeight((int) (40 * d));
@@ -792,6 +806,26 @@ public final class ScreenWeaveService extends Service {
                 : new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         return b;
+    }
+
+    /**
+     * Screen 3D's own phase and 좌우 바꾸기 over the shared settings just loaded. The phase
+     * starts from the shared one the first time (what the user had set here until now).
+     */
+    private void useScreenLens() {
+        if (!prefs.contains("phase")) prefs.edit().putFloat("phase", settings.phase).apply();
+        settings.phase = prefs.getFloat("phase", settings.phase);
+        screenSwap = prefs.getBoolean("swap", false);
+        if (screenSwap) settings.swap = !settings.swap;
+    }
+
+    /** Brightness and contrast go to the shared settings; the phase stays Screen 3D's own. */
+    private void saveLens() {
+        Settings shared = new Settings(this);   // fresh: the player's phase and eye order stay
+        shared.boost = settings.boost;
+        shared.contrast = settings.contrast;
+        shared.save();
+        prefs.edit().putFloat("phase", settings.phase).apply();
     }
 
     /** Main thread: a menu button changed something. The menu leaves soon after. */
@@ -818,11 +852,9 @@ public final class ScreenWeaveService extends Service {
                 aspect == 0 ? getString(R.string.aspect_auto)
                         : ASPECT_NAMES[aspect] == null ? getString(R.string.aspect_zoom)
                         : ASPECT_NAMES[aspect]));
-        DepthEngine e = depthEngine;
-        modeButton.setText(mode == MODE_SBS ? R.string.screen3d_mode_sbs
-                : e != null && e.active() ? R.string.screen3d_mode_ai : R.string.screen3d_mode_ai_loading);
         boostLabel.setText(getString(R.string.screen3d_boost, settings.boost));
         phaseLabel.setText(getString(R.string.screen3d_phase, settings.phase));
+        swapButton.setText(screenSwap ? R.string.screen3d_swap_on : R.string.screen3d_swap_off);
         contrastLabel.setText(getString(R.string.screen3d_contrast, settings.contrast));
     }
 
@@ -1118,73 +1150,6 @@ public final class ScreenWeaveService extends Service {
             return false;
         }
 
-        /**
-         * AI 3D: hands the picture (the part src of the capture) to the depth model when it
-         * is free and something new has been captured, and takes its newest depth map.
-         */
-        private void aiDepth(DepthEngine e) {
-            if (copyProgram == 0) return;
-            if (e.wantsFrame() && captureFrames != framesAtSubmit) {
-                int iw = e.inputWidth();
-                int ih = e.inputHeight();
-                if (depthInFbo == 0 || depthInW != iw || depthInH != ih) {
-                    int[] t = new int[1];
-                    GLES20.glGenTextures(1, t, 0);
-                    GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, t[0]);
-                    GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
-                    GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
-                    GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, iw, ih, 0,
-                            GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null);
-                    int[] fb = new int[1];
-                    GLES20.glGenFramebuffers(1, fb, 0);
-                    depthInFbo = fb[0];
-                    GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, depthInFbo);
-                    GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0,
-                            GLES20.GL_TEXTURE_2D, t[0], 0);
-                    depthInW = iw;
-                    depthInH = ih;
-                    depthInBuf = ByteBuffer.allocateDirect(iw * ih * 4).order(ByteOrder.nativeOrder());
-                }
-                GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, depthInFbo);
-                GLES20.glViewport(0, 0, iw, ih);
-                GLES20.glUseProgram(copyProgram);
-                GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
-                GLES20.glBindTexture(GL_TEXTURE_EXTERNAL_OES, texture);
-                GLES20.glUniform1i(copyTex, 0);
-                GLES20.glUniformMatrix4fv(copyMatrix, 1, false, matrix, 0);
-                GLES20.glUniform4f(copyRect, src[0], src[1], src[2], src[3]);
-                GLES20.glEnableVertexAttribArray(copyPos);
-                GLES20.glVertexAttribPointer(copyPos, 2, GLES20.GL_FLOAT, false, 0, quad);
-                GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
-                GLES20.glDisableVertexAttribArray(copyPos);
-                depthInBuf.position(0);
-                GLES20.glReadPixels(0, 0, iw, ih, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, depthInBuf);
-                GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
-                depthInBuf.position(0);
-                e.submit(depthInBuf);
-                framesAtSubmit = captureFrames;
-            }
-            ByteBuffer d = e.takeDepth();
-            if (d != null) {
-                int dw = e.depthWidth();
-                int dh = e.depthHeight();
-                GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, depthTex);
-                GLES20.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, 1);
-                d.position(0);
-                if (depthTexW != dw || depthTexH != dh) {
-                    GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_LUMINANCE, dw, dh, 0,
-                            GLES20.GL_LUMINANCE, GLES20.GL_UNSIGNED_BYTE, d);
-                    depthTexW = dw;
-                    depthTexH = dh;
-                } else {
-                    GLES20.glTexSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, dw, dh,
-                            GLES20.GL_LUMINANCE, GLES20.GL_UNSIGNED_BYTE, d);
-                }
-                GLES20.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, 4);
-                depthValid = true;
-            }
-        }
-
         @Override
         public void onSurfaceChanged(GL10 unused, int w, int h) {
             width = w;
@@ -1205,17 +1170,12 @@ public final class ScreenWeaveService extends Service {
                 detectAt = now;
                 detect();
             }
-            DepthEngine engine = mode == MODE_AI ? depthEngine : null;
-            boolean ai = engine != null;
             float shown = ASPECTS[aspect];
             region.compute(srcMode,
                     shown == com.nauty.p3d.gl.Stereo3DView.ASPECT_ZOOM ? ScreenRegion.FILL : ScreenRegion.FIT,
-                    shown > 0f ? shown : 0f, ai, captureW, captureH, width, height, src, dst);
-            if (ai && engine.active()) aiDepth(engine);
+                    shown > 0f ? shown : 0f, false, captureW, captureH, width, height, src, dst);
             weaver.setTexMatrix(matrix);
             weaver.setRegion(src, dst);
-            // AI 3D before its first depth map: the picture flat, as it is.
-            weaver.setAiDepth(ai ? depthTex : 0, ai && depthValid ? AI_AMOUNT : 0f);
             boolean timed = (draws % 30) == 0;
             long t0 = timed ? System.nanoTime() : 0;
             weaver.draw(texture, width, height);

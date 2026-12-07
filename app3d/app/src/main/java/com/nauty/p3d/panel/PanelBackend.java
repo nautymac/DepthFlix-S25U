@@ -75,6 +75,15 @@ public interface PanelBackend {
     /** Switches AI depth on/off; remembered for every video and photo. */
     default void setAiDepthOn(boolean on) { }
 
-    /** The video / photo now on screen (Recents key: file:path or usb:docId; null for others). */
+    /**
+     * The 3D buttons (자동, 밝기, 3D 조절) for the player's bottom bar, taken off
+     * the picture's top right (S25 film); null on other devices.
+     */
+    default android.view.View tuneButtons() { return null; }
+
+    /**
+     * The video or photo now on screen (Recents key: file:path / usb:docId), or null.
+     * S25 film: the lens phase is remembered per item and used again.
+     */
     default void setItem(String key) { }
 }

@@ -40,11 +40,8 @@ public final class GlassBackend implements PanelBackend {
     private boolean resumed;
     private boolean askedCamera;
 
-    // ---- AI depth (2D -> 3D by a depth model on the NPU) ----
-    private DepthEngine depth;
-    /** AI depth on/off, one choice for every video and photo (default on). */
-    private static final String AI_PREFS = "aidepth";
-    private static final String AI_ON = "on";
+    // AI depth (Depth Anything V2 on the NPU) removed in v1.5.6: the player's bar has
+    // 3D 조절 / 밝기 in its place.
 
     public GlassBackend() {
     }
@@ -62,6 +59,8 @@ public final class GlassBackend implements PanelBackend {
     /** The video / photo on screen (PanelBackend.setItem), and its phase when it opened. */
     private String item;
     private float itemPhaseAtOpen = Float.NaN;
+    /** The phase was moved while this item is on screen. */
+    private boolean itemPhaseChanged;
 
     /**
      * A video or photo opened: use the phase it was last watched with, if it has one.
@@ -82,6 +81,7 @@ public final class GlassBackend implements PanelBackend {
             if (v != null) v.requestRender();
         }
         itemPhaseAtOpen = settings != null ? settings.phase : Float.NaN;
+        itemPhaseChanged = false;
     }
 
     @Override
@@ -115,13 +115,16 @@ public final class GlassBackend implements PanelBackend {
                 new GlassTuner.Listener() {
                     @Override public void onTune(float phase, float gap, float boost, float contrast) {
                         Settings s = settings;
+                        if (s.phase != phase) itemPhaseChanged = true;
                         s.phase = phase;
                         s.gap = gap;
                         s.boost = boost;
                         s.contrast = contrast;
                         s.save();
-                        // This video / photo keeps the phase it was last watched with.
-                        if (s.phase != itemPhaseAtOpen && activity != null) {
+                        // This video / photo keeps the phase it was last watched with: once the
+                        // phase was moved here, every value is kept, also a move back to the
+                        // opening value (v1.5.6; that one used to be skipped).
+                        if (itemPhaseChanged && activity != null) {
                             ItemPhase.put(activity, item, s.phase);
                         }
                         Stereo3DView v = gl;
@@ -129,7 +132,6 @@ public final class GlassBackend implements PanelBackend {
                     }
                 });
         tuner.addAutoTilt();
-        setupAiDepth(a, view);
         // No line-up button on this bar: it made the bar too big over the picture. The
         // line-up lives in the 3D Fit tool (the "3D 맞추기" button on the list screen).
         // 화면에 붙이는 건 onResume 에서 한다: PlayerActivity 는 attach 뒤에
@@ -181,47 +183,10 @@ public final class GlassBackend implements PanelBackend {
         updateTracking();
     }
 
-    /**
-     * AI depth: 2D videos and photos get their 3D from Depth Anything V2 on the NPU, unless
-     * the viewer switches it off (the AI depth button on the player's bar). Until the model is ready, or if it cannot
-     * run, the picture uses the tilt ramp.
-     */
-    private void setupAiDepth(final Activity a, Stereo3DView view) {
-        depth = new DepthEngine(a, new DepthEngine.Listener() {
-            @Override public void onStatus(String text) {
-                if (text != null) Log.i(TAG, "AI depth: " + text);
-            }
-
-            @Override public void onDepth() {
-                Stereo3DView v = gl;
-                if (v != null) v.requestRender();
-            }
-        });
-        view.setDepthProvider(depth);
-        // Off until switched on (2026-11-25).
-        depth.setModel(a.getSharedPreferences(AI_PREFS, Activity.MODE_PRIVATE).getBoolean(AI_ON, false)
-                ? DepthEngine.Model.DA2 : null);
-    }
-
-    // The switch is the player's bar button (PanelBackend). Off: 2D pictures use the tilt.
+    /** The 3D buttons go to the player's bottom bar (v1.5.6), not over the picture. */
     @Override
-    public boolean hasAiDepth() {
-        return depth != null;
-    }
-
-    @Override
-    public boolean isAiDepthOn() {
-        return depth != null && depth.model() != null;
-    }
-
-    @Override
-    public void setAiDepthOn(boolean on) {
-        if (depth == null || activity == null) return;
-        activity.getSharedPreferences(AI_PREFS, Activity.MODE_PRIVATE).edit()
-                .putBoolean(AI_ON, on).apply();
-        depth.setModel(on ? DepthEngine.Model.DA2 : null);
-        Stereo3DView v = gl;
-        if (v != null) v.requestRender();
+    public View tuneButtons() {
+        return tuner != null ? tuner.takeButtons() : null;
     }
 
     @Override
@@ -235,9 +200,6 @@ public final class GlassBackend implements PanelBackend {
         resumed = false;
         updateTracking();
         if (gl != null) gl.setWeaver(null);
-        if (gl != null) gl.setDepthProvider(null);
-        if (depth != null) depth.close();
-        depth = null;
         gl = null;
         activity = null;
     }

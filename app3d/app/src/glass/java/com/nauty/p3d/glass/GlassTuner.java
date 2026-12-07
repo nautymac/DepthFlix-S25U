@@ -66,6 +66,27 @@ final class GlassTuner extends FrameLayout {
     private final Button toggle;
     private final LinearLayout[] rows = new LinearLayout[4];
     private LinearLayout panel;     // 버튼의 람다가 읽으므로 final 이 아니다
+    /**
+     * v1.5.6: 3D 조절 opens the phase alone, 밝기 opens brightness and contrast; one of the
+     * two parts shows at a time. 추적 is not shown (the weave does not follow the eyes'
+     * position); its saved value is carried through unchanged.
+     */
+    private LinearLayout phaseBox;
+    private LinearLayout extra;
+    private final Button more;
+    private static final int CLOSED = 0;
+    private static final int PHASE_MODE = 1;
+    private static final int BRIGHT_MODE = 2;
+    private int mode = CLOSED;
+    /** The row of buttons (자동 … 3D 조절); top right, or in the player's bottom bar. */
+    private final LinearLayout buttons;
+    /** The buttons are in the player's bottom bar: the bars open just above the button. */
+    private boolean buttonsTaken;
+    /** Plain buttons' colour: see-through over the picture; the bar's own grey in the bar. */
+    private int neutral = 0x99202020;
+    private final java.util.List<Runnable> restyle = new java.util.ArrayList<>();
+    /** The player bar's plain button colour (PlayerActivity uses the same). */
+    static final int BAR_BUTTON = 0xFF3A4048;
     private boolean syncing;
 
     /**
@@ -75,7 +96,7 @@ final class GlassTuner extends FrameLayout {
      */
     private static final long AUTO_CLOSE_MS = 1500;
     private static final long IDLE_CLOSE_MS = 5000;
-    private final Runnable autoClose = () -> setOpen(false);
+    private final Runnable autoClose = () -> open(CLOSED);
     /** A finger is down on the bar or its button: never close under it. */
     private boolean touching;
     /** Something was changed since the bar opened. */
@@ -106,25 +127,42 @@ final class GlassTuner extends FrameLayout {
         toggle.setMinimumWidth(0);
         toggle.setMinimumHeight(0);
         toggle.setPadding(dp(10), dp(4), dp(10), dp(4));
-        toggle.setBackground(round(0x99202020));
-        toggle.setOnClickListener(v -> setOpen(panel.getVisibility() != VISIBLE));
-        LayoutParams tl = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30),
+        toggle.setBackground(round(neutral));
+        toggle.setOnClickListener(v -> open(mode == PHASE_MODE ? CLOSED : PHASE_MODE));
+        more = smallButton(c);
+        more.setBackground(round(neutral));
+        more.setOnClickListener(v -> open(mode == BRIGHT_MODE ? CLOSED : BRIGHT_MODE));
+        buttons = new LinearLayout(c);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
+        ml.rightMargin = dp(8);
+        buttons.addView(more, ml);
+        buttons.addView(toggle, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30)));
+        LayoutParams tl = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.END);
         tl.setMargins(0, dp(8), dp(8), 0);
-        addView(toggle, tl);
+        addView(buttons, tl);
 
         panel = new LinearLayout(c);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(8), dp(4), dp(8), dp(4));
         panel.setBackground(round(0xCC202020));
         panel.setClickable(true);   // 바 위의 터치가 아래 화면으로 새지 않게
-        // Top to bottom: brightness, contrast, tracking, phase.
-        for (int i : new int[]{BOOST, CONTRAST, GAP, PHASE}) {
+        for (int i : new int[]{PHASE, GAP, BOOST, CONTRAST}) {
             text[i] = label();
             seek[i] = seekBar(i);
             rows[i] = row(i);
-            panel.addView(rows[i]);
         }
+        phaseBox = new LinearLayout(c);
+        phaseBox.setOrientation(LinearLayout.VERTICAL);
+        phaseBox.addView(rows[PHASE]);
+        panel.addView(phaseBox);
+        extra = new LinearLayout(c);
+        extra.setOrientation(LinearLayout.VERTICAL);
+        extra.addView(rows[BOOST]);
+        extra.addView(rows[CONTRAST]);
+        panel.addView(extra);
         if (lineCal != null) {
             Button b = new Button(c);
             b.setText(com.nauty.p3d.R.string.glass_tune_line_cal);
@@ -136,14 +174,14 @@ final class GlassTuner extends FrameLayout {
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(36));
             bl.topMargin = dp(4);
-            panel.addView(b, bl);
+            phaseBox.addView(b, bl);
         }
 
         LayoutParams pl = new LayoutParams(dp(360), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.END);
         pl.setMargins(0, dp(42), dp(8), 0);
         addView(panel, pl);
-        panel.setVisibility(GONE);
+        open(CLOSED);
 
         setValues(phase, gap, boost, contrast);
     }
@@ -169,16 +207,18 @@ final class GlassTuner extends FrameLayout {
         final Runnable showAuto = () -> {
             boolean on = AutoTilt.on;
             auto.setText(on ? com.nauty.p3d.R.string.glass_auto_tilt_on : com.nauty.p3d.R.string.glass_auto_tilt_off);
-            auto.setBackground(round(on ? 0x991E6FD9 : 0x99202020));
+            auto.setBackground(round(on ? 0x991E6FD9 : neutral));
         };
         showAuto.run();
+        restyle.add(showAuto);
         auto.setOnClickListener(v -> {
             AutoTilt.setOn(c, !AutoTilt.on);
             showAuto.run();
             listener.onTune(value[PHASE], value[GAP], value[BOOST], value[CONTRAST]);   // redraw
         });
         final Button fold = smallButton(c);
-        fold.setBackground(round(0x99202020));
+        fold.setBackground(round(neutral));
+        restyle.add(() -> fold.setBackground(round(neutral)));
         final Runnable showFold = () -> {
             boolean open = AutoTilt.menuOpen(c);
             fold.setText(open ? com.nauty.p3d.R.string.glass_auto_menu_open : com.nauty.p3d.R.string.glass_auto_menu_closed);
@@ -189,19 +229,55 @@ final class GlassTuner extends FrameLayout {
             AutoTilt.setMenuOpen(c, !AutoTilt.menuOpen(c));
             showFold.run();
         });
-        LayoutParams tl = (LayoutParams) toggle.getLayoutParams();
-        removeView(toggle);
-        LinearLayout bar = new LinearLayout(c);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
         al.rightMargin = dp(8);
-        bar.addView(auto, al);
+        buttons.addView(auto, 0, al);
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
         fl.rightMargin = dp(8);
-        bar.addView(fold, fl);
-        bar.addView(toggle, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30)));
-        addView(bar, tl);
+        buttons.addView(fold, 1, fl);
+    }
+
+    /**
+     * The player puts the buttons in its bottom bar instead of the top right (v1.5.6), styled
+     * like its own buttons there; the bars with the sliders open just above the button.
+     */
+    android.view.View takeButtons() {
+        removeView(buttons);
+        buttonsTaken = true;
+        neutral = BAR_BUTTON;
+        for (int i = 0; i < buttons.getChildCount(); i++) {
+            android.view.View v = buttons.getChildAt(i);
+            if (v instanceof Button) {
+                Button b = (Button) v;
+                b.setPadding(dp(8), 0, dp(8), 0);
+                b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            }
+            if (v.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) v.getLayoutParams();
+                lp.height = dp(32);
+                lp.rightMargin = dp(4);
+            }
+        }
+        toggle.setBackground(round(neutral));
+        more.setBackground(round(neutral));
+        for (Runnable r : restyle) r.run();
+        buttons.setVisibility(getVisibility());
+        return buttons;
+    }
+
+    /** The bar's bottom just above the button that opened it, its right edge lined up with it. */
+    private void placeAbove(android.view.View button) {
+        if (button.getWidth() == 0 || getWidth() == 0) return;
+        int[] me = new int[2];
+        int[] at = new int[2];
+        getLocationOnScreen(me);
+        button.getLocationOnScreen(at);
+        int right = getWidth() - (at[0] - me[0] + button.getWidth());
+        int bottom = getHeight() - (at[1] - me[1]) + dp(6);
+        LayoutParams lp = (LayoutParams) panel.getLayoutParams();
+        lp.gravity = Gravity.BOTTOM | Gravity.END;
+        lp.setMargins(0, 0, Math.max(dp(8), right), Math.max(0, bottom));
+        panel.setLayoutParams(lp);
     }
 
     private Button smallButton(Context c) {
@@ -217,12 +293,22 @@ final class GlassTuner extends FrameLayout {
         return b;
     }
 
+    /** Opens the phase (3D 조절) or closes the bar; kept for callers outside. */
     void setOpen(boolean open) {
+        open(open ? PHASE_MODE : CLOSED);
+    }
+
+    private void open(int m) {
         removeCallbacks(autoClose);
         changed = false;
-        panel.setVisibility(open ? VISIBLE : GONE);
-        if (open) postDelayed(autoClose, IDLE_CLOSE_MS);
-        toggle.setText(open ? com.nauty.p3d.R.string.glass_tune_close : com.nauty.p3d.R.string.glass_tune);
+        mode = m;
+        if (buttonsTaken && m != CLOSED) placeAbove(m == BRIGHT_MODE ? more : toggle);
+        panel.setVisibility(m == CLOSED ? GONE : VISIBLE);
+        phaseBox.setVisibility(m == PHASE_MODE ? VISIBLE : GONE);
+        extra.setVisibility(m == BRIGHT_MODE ? VISIBLE : GONE);
+        if (m != CLOSED) postDelayed(autoClose, IDLE_CLOSE_MS);
+        toggle.setText(m == PHASE_MODE ? com.nauty.p3d.R.string.glass_tune_close : com.nauty.p3d.R.string.glass_tune);
+        more.setText(m == BRIGHT_MODE ? com.nauty.p3d.R.string.glass_tune_close : com.nauty.p3d.R.string.glass_tune_bright);
     }
 
     private void set(int which, float v) {
@@ -379,7 +465,10 @@ final class GlassTuner extends FrameLayout {
     public void setVisibility(int visibility) {
         if (visibility != VISIBLE) {
             repeat.removeCallbacksAndMessages(null);
+            if (mode != CLOSED) open(CLOSED);
         }
+        // In the player's bar the buttons show only while the picture is 3D, as before.
+        if (buttonsTaken) buttons.setVisibility(visibility);
         super.setVisibility(visibility);
     }
 }

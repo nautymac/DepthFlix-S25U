@@ -12,14 +12,13 @@
 Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭시 S25 Ultra + SpatialGlass 3D 필름**에 맞춘 버전입니다. 안경 없이 폰에서 3D로 봅니다.
 
 - SBS·TB 3D 영상과 사진을 그대로 봅니다.
-- 일반 2D 영상과 사진은 AI가 3D로 바꿔 줍니다.
+- 일반 2D 영상과 사진도 입체감을 더해 3D로 봅니다.
 - 유튜브처럼 **다른 앱에 뜬 화면**도 그 자리에서 3D로 봅니다(화면 3D).
 
-이 필름은 **렌즈일 뿐**이고 폰에는 3D 엔진이 없습니다. 그래서 앱이 세 가지를 직접 합니다. 모두 폰 안에서만 처리하고, 카메라 영상이나 사진을 밖으로 보내지 않습니다.
+이 필름은 **렌즈일 뿐**이고 폰에는 3D 엔진이 없습니다. 그래서 앱이 두 가지를 직접 합니다. 모두 폰 안에서만 처리하고, 카메라 영상이나 사진을 밖으로 보내지 않습니다.
 
 - **위빙**: 두 눈 그림을 화소마다 필름 렌즈에 맞춰 섞습니다. 빨강·초록·파랑마다 따로 측정한 섞기 곡선을 씁니다.
 - **눈 추적**: 앞카메라로 두 눈의 홍채를 초당 약 60번 찾습니다. 눈과의 거리와 두 눈을 잇는 선의 기울기를 읽어 위빙을 맞춥니다(자동 기울기).
-- **AI 깊이**: 2D 영상·사진은 AI 모델(Depth Anything V2)이 장면의 깊이를 읽어 두 눈 그림을 만듭니다. S25 Ultra의 NPU(AI 전용 칩)에서 한 장 약 35ms가 걸립니다.
 
 ### 빠른 설정의 3D 타일
 
@@ -34,6 +33,22 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
   - 빠른 설정 창의 **편집**(연필 모양) 화면에서 **DepthFlix › 3D**를 찾아 끌어다 놓습니다.
 
 ![빠른 설정 편집 화면에 있는 DepthFlix의 3D 타일](docs/images/screen3d-tile-add.png)
+
+### v1.5.6에서 바뀐 것
+
+- **3D 버튼이 아래 재생바로**: 그림 오른쪽 위에 떠 있던 **자동 › · 3D 조절** 버튼이 화면을 눌러 나오는 **아래 재생바**로 옮겨졌습니다. 이제 그림 위에는 버튼이 없습니다.
+  - **3D 조절**을 누르면 **위상**만, 새 **밝기** 버튼을 누르면 **밝기·대비**만 그 버튼 **바로 위**에 열립니다.
+  - **추적** 줄은 빠졌습니다(v1.5.4부터 위빙이 머리 위치를 따라가지 않아 바꿔도 달라지는 것이 없었습니다). 저장된 값은 그대로입니다.
+  - 재생바와 설정 패널의 버튼을 같은 크기·같은 모양으로 정리했고, 설정 패널 버튼 사이의 빈 공간을 줄였습니다.
+- **AI 깊이 뺌**: AI 깊이(2D→3D)와 화면 3D의 **AI 3D**를 뺐습니다. 설치 파일이 약 195MB에서 약 44MB로 줄었습니다. 2D 영상·사진은 예전처럼 기울기 방식으로 3D가 됩니다(세기는 ⚙ 설정 › **깊이**).
+- **폴더마다 마지막으로 본 것**: 폴더를 열면 그 폴더에서 마지막으로 본 사진에 **◀ 마지막으로 본 사진**, 영상에 **◀ 마지막으로 본 영상**이 붙고, 목록이 그 근처로 내려가 있습니다. USB 폴더도 같습니다.
+- **화면 3D**:
+  - **원본**은 **16:9**(양옆 띠가 있는 보통 유튜브 영상, 2560×1440)와 **Full SBS**(위아래 띠가 있는 32:9 영상, 3120×877) 두 가지만 오갑니다. 예전 **전체**(3120×1440)는 위아래 띠까지 그림으로 잡아 Full SBS가 납작하게 나왔습니다.
+  - **위상**은 화면 3D만 따로 기억합니다. 화면 3D에서 바꿔도 플레이어의 위상은 그대로입니다. 위상 막대는 지금 값이 **가운데**에 오고 양쪽으로 반 바퀴씩 움직입니다(0과 1 근처에서 막대 끝에 막히지 않음).
+  - **좌우 바꾸기** 버튼이 생겼습니다(눈 순서가 반대인 영상용).
+  - 메뉴가 좁아지고, 오른쪽 끝의 뒤로가기·홈 버튼을 피해 그 왼쪽에 열립니다. 밝기·대비·위상 막대가 메뉴 폭을 다 써서 길어졌습니다.
+- **재생바는 톡 누를 때만**: 사진을 밀어서 넘기다 덜 민 것도 누르기로 잡혀 재생바가 자꾸 뜨던 것을 고쳤습니다.
+- **영상·사진마다 위상**: 위상을 바꿨다가 처음 값으로 되돌린 것도 그 파일에 기억합니다(예전에는 빠졌습니다).
 
 ### v1.5.5에서 바뀐 것
 
@@ -104,10 +119,10 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
 | 기능 | 설명 |
 |---|---|
-| **화면 3D** | 유튜브 등 **다른 앱의 화면**을 3D로 봅니다. SBS 영상은 그대로, 2D 화면은 AI 깊이로 바꿉니다. 빠른 설정의 **3D** 타일이나 목록의 **화면 3D** 버튼으로 켭니다. 타일은 **어느 화면에서나** 끌어내려 누를 수 있어, 보던 앱을 떠나지 않고 3D를 켭니다. 폰 화면 해상도가 3120×1440(WQHD+)이고 앱이 화면 전체를 채울 때만 됩니다. |
+| **화면 3D** | 유튜브 등 **다른 앱의 화면**에 뜬 SBS 영상을 3D로 봅니다. 빠른 설정의 **3D** 타일이나 목록의 **화면 3D** 버튼으로 켭니다. 타일은 **어느 화면에서나** 끌어내려 누를 수 있어, 보던 앱을 떠나지 않고 3D를 켭니다. 폰 화면 해상도가 3120×1440(WQHD+)이고 앱이 화면 전체를 채울 때만 됩니다. |
 | **자동 판별** | SBS·TB(half·full)·2D를 그림의 화소로 판별합니다. 아주 넓은 영상(32:9 등)은 해상도만으로 SBS로 봅니다. 틀리면 설정에서 직접 고르고, **↺ 자동 판별로 되돌리기**로 되돌립니다. |
-| **AI 깊이 (2D→3D)** | 2D 영상·사진을 AI 깊이로 3D로 만듭니다. **처음에는 꺼져 있습니다.** 아래 재생바의 **AI 깊이 꺼짐/켜짐** 버튼으로 켜고 끕니다(모든 영상에 공통으로 기억). 꺼져 있으면 예전 기울기 방식입니다. 입체감 세기는 설정의 **깊이** 슬라이더로 조절합니다. 모델을 불러오는 첫 1초 남짓, 또는 모델을 쓸 수 없을 때는 예전 기울기 방식으로 보입니다. |
-| **3D ↔ 2D** | 화면을 한 번 터치하면 3D와 2D가 바뀝니다. 2D일 때는 카메라(눈 추적)도 꺼집니다. |
+| **2D → 3D** | 2D 영상·사진은 그림에 앞뒤 기울기를 줘서 입체감을 만듭니다. 세기는 설정의 **깊이** 슬라이더로 조절합니다. |
+| **3D ↔ 2D** | ⚙ 설정 › **출력**으로 바꿉니다. 2D일 때는 카메라(눈 추적)도 꺼집니다. 화면을 톡 누르면 아래 재생바가 나오거나 숨습니다. |
 | **사진** | 목록 위 **사진 보기**로 바꾸면 폴더별 사진을 3D로 봅니다. 아래 ◀◀ ▶▶로 이전·다음 사진으로 넘깁니다. 화면을 **좌우로 밀어도** 넘어갑니다(왼쪽으로 밀면 다음 사진). 넘길 때 그림 위에 알림이 뜨지 않고, 몇 번째 사진인지와 파일 이름은 아래 재생바(설정 버튼 오른쪽)에 나옵니다. |
 
 **화면**
@@ -119,14 +134,14 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 | **밝기·대비 보정** | 필름 3D는 각 눈에 화소 일부만 가서 어둡습니다. 기본으로 밝기 1.4, 대비 1.15로 올립니다. 3D 조절 바에서 바꿀 수 있습니다. |
 | **정중앙 배치** | 카메라 구멍과 상관없이 그림을 화면 정중앙에 같은 여백으로 놓습니다. |
 
-**3D 조절 바** (재생 중 오른쪽 위 **3D 조절**)
+**3D 조절 바** (재생 중 화면을 톡 눌러 나오는 아래 재생바의 **3D 조절 · 밝기**)
 
-| 항목 | 언제 |
-|---|---|
-| **밝기 · 대비** | 3D가 어둡거나 흐릴 때. |
-| **위상** | 그림이 겹치거나 앞뒤가 뒤집혀 보일 때. 천천히 움직여 가장 선명한 곳에 둡니다. |
+| 버튼 | 여는 막대 | 언제 |
+|---|---|---|
+| **3D 조절** | 위상 | 그림이 겹치거나 앞뒤가 뒤집혀 보일 때. 천천히 움직여 가장 선명한 곳에 둡니다. |
+| **밝기** | 밝기 · 대비 | 3D가 어둡거나 흐릴 때. |
 
-값은 저장되고, 3D 맞추기 도구와 같은 값을 씁니다. 위상은 영상·사진마다 따로 기억합니다. 바 왼쪽의 **자동 ›** 버튼으로 **자동 기울기 켬/끔**을 보이거나 숨깁니다. 값을 바꾸고 손을 떼면 바는 1.5초 뒤, 열어 두기만 하면 5초 뒤 저절로 닫힙니다.
+막대는 누른 버튼 바로 위에 열립니다. 값은 저장되고, 3D 맞추기 도구와 같은 값을 씁니다. 위상은 영상·사진마다 따로 기억합니다. 재생바의 **자동 ›** 버튼으로 **자동 기울기 켬/끔**을 보이거나 숨깁니다. 값을 바꾸고 손을 떼면 바는 1.5초 뒤, 열어 두기만 하면 5초 뒤 저절로 닫힙니다.
 
 **설정 패널** (재생 중 아래 **⚙ 설정**)
 
@@ -147,6 +162,7 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 |---|---|
 | **폰 안의 영상·사진** | 폴더 목록에서 고릅니다. 자주 여는 폴더는 길게 눌러 위로 고정합니다. 보던 위치에서 이어 봅니다. |
 | **이어보기** | 목록 맨 위에 마지막으로 본 영상(사진 보기에서는 사진)이 나옵니다. 유튜브·네트워크 재생은 나오지 않습니다. 길게 눌러 지우거나 끕니다. |
+| **폴더마다 마지막으로 본 것** | 폴더를 열면 그 폴더에서 마지막으로 본 사진·영상에 **◀ 마지막으로 본 사진/영상**이 붙고, 목록이 그 근처로 내려가 있습니다. |
 | **USB 드라이브** | 목록 위 **USB**. 처음 한 번 드라이브를 허락하면 폴더·영상·사진을 바로 둘러봅니다. 길게 누르면 다른 드라이브를 고릅니다. USB를 보는 중에 한 번 더 누르면 해제 화면이 열립니다. |
 | **유튜브** | 유튜브 앱에서 **공유 → DepthFlix**, 또는 **URL/스트리밍 열기**에 링크를 붙여 넣습니다. 실시간 방송도 됩니다. 화질과 자막 언어를 고르고, 고른 화질은 다음부터 기본값이 됩니다. |
 | **URL · SMB · DLNA** | **URL/스트리밍 열기**에서 스트리밍 주소, 윈도 공유 폴더(SMB), 미디어 서버(DLNA: Plex·Jellyfin 등)를 엽니다. |
@@ -161,7 +177,7 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
 - 큰 버튼 하나로 필름 렌즈의 가로·세로 줄을 맞춥니다.
 - SBS 사진을 3D로 봅니다. 게임 SBS 스크린샷 6장이 기본으로 들어 있습니다.
-- 오른쪽 위 **3D 조절**로 밝기·대비·추적·위상을 맞춥니다.
+- 오른쪽 위 **3D 조절**(위상)과 **밝기**(밝기·대비)로 맞춥니다.
 
 ### 사용법
 
@@ -198,15 +214,15 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
   - 마지막으로 본 것이 빼 둔 USB에 있으면 "USB 연결 필요"로 나오고, 폰에서 마지막으로 보던 것도 함께 나옵니다.
   - 줄을 길게 누르면 지우거나 끌 수 있습니다. 다시 켜는 것은 재생 화면의 ⚙ 설정에 있습니다.
-- 2D 영상·사진을 AI 깊이로 3D로 보려면 재생바의 **AI 깊이 꺼짐** 버튼을 눌러 켭니다(처음에는 꺼져 있고, 한 번 켜면 기억합니다). 켤 때 모델을 불러오느라 1초쯤 걸립니다(설치 후 맨 처음 한 번은 몇 초).
-- 화면 한 번 터치: 3D ↔ 2D. 아래 재생바: 목록 · ◀◀ ▶▶ · 재생 위치 · AI 깊이 켜짐/꺼짐 · ⚙ 설정.
+- 화면을 톡 누르면 아래 재생바가 나옵니다: 목록 · ◀◀ ❚❚ ▶▶ · 재생 위치 · 자동 › · 밝기 · 3D 조절 · ⚙ 설정. 다시 누르면 숨습니다.
+- 폴더를 열면 그 폴더에서 마지막으로 본 사진·영상에 **◀** 표시가 붙어 있습니다.
 - 16:9 영상을 화면에 꽉 채우려면 ⚙ 설정 › **화면 비**를 "확대해서 채우기"로 바꿉니다.
 
 **3. 보면서 맞추기: 3D 조절**
 
-재생 중 오른쪽 위 **3D 조절**을 누르면 바가 열립니다(위 "3D 조절 바" 표 참고). 엉망이 되면 3D 맞추기 메뉴의 **처음 값으로**를 누릅니다. 한 번 더 묻고, 바로 다음 창에서 **되돌리기**도 할 수 있습니다.
+재생바의 **3D 조절**을 누르면 그 위에 위상 막대가, **밝기**를 누르면 밝기·대비 막대가 열립니다(위 "3D 조절 바" 표 참고). 엉망이 되면 3D 맞추기 메뉴의 **처음 값으로**를 누릅니다. 한 번 더 묻고, 바로 다음 창에서 **되돌리기**도 할 수 있습니다.
 
-![재생 중 3D 조절 바](docs/images/player-3d-tune.png)
+![재생 중 3D 조절 바 (v1.5.5 화면: 지금은 버튼이 아래 재생바에 있고 위상과 밝기·대비가 따로 열립니다)](docs/images/player-3d-tune.png)
 
 **4. 다른 앱 화면을 3D로: 화면 3D**
 
@@ -229,14 +245,15 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
    - 버튼은 끌어서 옮길 수 있습니다. 길게 누르면 화면 3D가 끝납니다(타일을 다시 눌러도 끝납니다).
 4. **맞추기**: 3D로 보는 중에 화면을 **오른쪽에서 왼쪽으로 밀면** 오른쪽에 메뉴가 나옵니다. 값을 바꾸면 잠시 뒤 스스로 숨습니다.
 
-   ![3D로 보는 중에 연 메뉴](docs/images/screen3d-menu.png)
+   ![3D로 보는 중에 연 메뉴 (v1.5.5 화면: 방식 버튼은 빠졌고 좌우 바꾸기가 생겼습니다)](docs/images/screen3d-menu.png)
 
    | 메뉴 | 하는 일 |
    |---|---|
-   | **방식** | **SBS 3D**: 좌우로 나란한 영상을 3D로. **AI 3D**: 일반 2D 화면을 AI 깊이로 3D로. |
-   | **원본** | 화면의 어느 부분이 SBS 그림인지. **자동**은 양옆·위아래의 띠를 빼고 영상 부분만 찾습니다(16:9 영상이면 2560×1440). 틀리게 잡으면 **16:9**나 **전체**로 고정합니다. |
+   | **원본** | 화면의 어느 부분이 SBS 그림인지. 누를 때마다 **16:9**(양옆에 띠가 있는 보통 영상, 2560×1440)와 **Full SBS**(위아래에 띠가 있는 32:9 영상, 3120×877)가 바뀝니다. |
    | **화면 비** | 플레이어와 같습니다: 자동 → 확대해서 채우기 → 16:9 → 2.40:1 → 1.85:1 → 4:3. |
-   | **밝기 · 대비 · 위상** | 슬라이더로 맞춥니다. 플레이어의 3D 조절과 같은 값이라 서로 그대로 적용됩니다. |
+   | **밝기 · 대비** | 슬라이더로 맞춥니다. 플레이어와 같은 값입니다. |
+   | **위상** | 화면 3D만 따로 기억합니다. 막대 가운데가 지금 값이고, 양쪽으로 반 바퀴씩 움직입니다. |
+   | **좌우 바꾸기** | 두 눈 그림을 바꿉니다(눈 순서가 반대인 영상용). |
    | **3D 끄기** | 3D를 끄고 원래 화면으로 돌아갑니다. |
 
 알아 둘 점:
@@ -245,7 +262,7 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 - 보는 앱이 **화면 전체**를 채워야 합니다. 분할 화면이나 팝업 창에서는 켜지지 않습니다.
 - 3D로 보는 동안에는 화면을 눌러도 아래 앱이 반응하지 않습니다. 앱을 조작하려면 메뉴의 **3D 끄기**를 누르고, 다시 3D 버튼으로 켭니다.
 - 넷플릭스처럼 화면 캡처를 막는 앱의 영상은 볼 수 없습니다.
-- 유튜브에서 16:9 영상을 그냥 틀면 양옆에 띠가 생깁니다. **원본: 자동**이 이 띠를 빼고 잡습니다.
+- 유튜브에서 16:9 영상을 그냥 틀면 양옆에 띠가 생깁니다. **원본: 16:9**로 봅니다. 아주 넓은 Full SBS(32:9) 영상은 위아래에 띠가 생기니 **원본: Full SBS**로 봅니다.
 
 **5. USB 빼기**
 
@@ -260,7 +277,7 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
 ### 설치
 
-1. [Releases](../../releases)에서 `DepthFlix-S25Ultra-*.apk`를 받아 설치합니다. AI 모델이 들어 있어 파일이 큽니다.
+1. [Releases](../../releases)에서 `DepthFlix-S25Ultra-*.apk`를 받아 설치합니다.
 2. 처음 실행할 때 **저장소** 권한을, 3D를 처음 볼 때 **카메라** 권한(눈 추적용)을 허용합니다.
 
 패키지가 `com.nauty.p3d.glass`라 다른 DepthFlix와 함께 설치할 수 있습니다. 이전 버전 위에 덮어 설치하면 맞춰 둔 값이 그대로 남습니다.
@@ -269,7 +286,7 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
 - **거리 30~40 cm**에서 보세요. 20 cm처럼 너무 가까우면 2D가 됩니다.
 - **앞카메라가 왼쪽**에 오게 가로로 듭니다.
-- 겹치거나 뒤집혀 보이면 **3D 조절 › 위상**을 천천히 움직여 가장 선명한 곳에 둡니다. 폰이나 고개를 기울일 때 깨지면 **3D 조절 › 자동 ›**에서 **자동 기울기**가 켜져 있는지 봅니다.
+- 겹치거나 뒤집혀 보이면 재생바의 **3D 조절**(위상)을 천천히 움직여 가장 선명한 곳에 둡니다. 폰이나 고개를 기울일 때 깨지면 재생바의 **자동 ›**에서 **자동 기울기**가 켜져 있는지 봅니다.
 - 2D 영상의 입체감이 너무 세거나 약하면 ⚙ 설정 › **깊이**를 조절합니다.
 - 처음 쓰는 폰·필름이면 목록 위 **3D 맞추기** › **가로·세로 줄 맞추기**부터 하세요.
 
@@ -283,7 +300,6 @@ gradlew assembleGlassGithubRelease
 ```
 
 - github 배포판은 Leia 백엔드도 함께 컴파일하므로 `app3d/app/libs/redmagic/leia-cnsdk*.jar`가 **컴파일에만** 필요합니다. APK에는 들어가지 않고 S25에서는 쓰이지 않습니다.
-- AI 깊이 모델은 저장소에 없습니다(약 99MB). 빌드 전에 [depth_anything_v2-tflite-float.zip](https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-models/models/depth_anything_v2/releases/v0.67.0/depth_anything_v2-tflite-float.zip)을 받아 `depth_anything_v2.tflite`를 `app3d/app/src/glass/assets/depth/`에 넣으세요.
 - 필름 렌즈 값(간격 1.51207, 기울기 −0.19057)은 S25 Ultra(SM-S938N)에서 측정한 값입니다.
 
 Leia 태블릿용 원래 설명: [docs/README.leia.ko.md](docs/README.leia.ko.md)
@@ -295,14 +311,13 @@ Leia 태블릿용 원래 설명: [docs/README.leia.ko.md](docs/README.leia.ko.md
 The **Galaxy S25 Ultra + SpatialGlass 3D film** edition of [DepthFlix](https://github.com/nautymac/DepthFlix) (originally for Leia tablets). Watch in 3D on the phone, without glasses:
 
 - SBS and TB 3D videos and photos, as they are.
-- Ordinary 2D videos and photos, turned into 3D by AI.
+- Ordinary 2D videos and photos, given depth and shown in 3D.
 - **Another app's screen** (YouTube, for example), turned 3D right where it is (Screen 3D).
 
-The film is **only a lens**: the phone has no 3D engine, so the app does three things itself. All of it happens on the phone; no camera image or photo leaves it.
+The film is **only a lens**: the phone has no 3D engine, so the app does two things itself. All of it happens on the phone; no camera image or photo leaves it.
 
 - **Weaving**: both eyes' pictures are mixed per pixel to match the film's lenses, with blending curves measured separately for red, green and blue.
 - **Eye tracking**: the front camera finds both irises about 60 times a second. It reads how far your eyes are and how the line between them is tilted, and sets the weave for that (auto tilt).
-- **AI depth**: for 2D videos and photos an AI model (Depth Anything V2) reads the depth of the scene and builds the two eyes' pictures, about 35 ms a frame on the S25 Ultra's NPU (its AI chip).
 
 ### The 3D tile in Quick Settings
 
@@ -317,6 +332,22 @@ Put the **3D** tile in the Quick Settings panel (swipe down from the top of the 
   - In the panel's **edit** screen (the pencil), find **DepthFlix › 3D** and drag it in.
 
 ![The DepthFlix 3D tile in the Quick Settings edit screen](docs/images/screen3d-tile-add.png)
+
+### What's new in v1.5.6
+
+- **The 3D buttons moved to the play bar**: **Auto › · 3D tune**, which floated at the picture's top right, are now on the **play bar at the bottom** (tap the picture to show it). Nothing sits over the picture any more.
+  - **3D tune** opens the **phase** alone, and the new **Brightness** button opens **brightness and contrast**, each right **above its button**.
+  - The **Track** row is gone (since v1.5.4 the weave does not follow your head's position, so it changed nothing). Its saved value is kept.
+  - The play bar's and the Settings panel's buttons now share one size and look, with less empty space between the Settings buttons.
+- **AI depth removed**: AI depth (2D→3D) and Screen 3D's **AI 3D** are gone. The download went from about 195 MB to about 44 MB. 2D videos and photos get their 3D from the tilt as before (strength: ⚙ Settings › **Depth**).
+- **Last viewed in each folder**: open a folder and the photo you last viewed there is marked **◀ last viewed**, the last video **◀ last watched**, with the list scrolled near it. USB folders too.
+- **Screen 3D**:
+  - **Source** now toggles between **16:9** (an ordinary video with bars at the sides, 2560×1440) and **Full SBS** (a 32:9 video with bars above and below, 3120×877). The old **Full** (3120×1440) took the bars as picture, so full SBS came out flat.
+  - **Phase** is kept for Screen 3D alone; changing it there no longer moves the player's. The phase slider starts **centred** on the current value and goes half a turn each way (no more running into its end near 0 or 1).
+  - New **Swap eyes** button (for videos with the eyes the other way round).
+  - The menu is narrower and opens left of the back / home buttons at the right edge; the brightness, contrast and phase sliders use its whole width.
+- **Only a tap opens the play bar**: a photo swipe that fell short used to count as a tap and kept opening the bar.
+- **Phase per video and photo**: moving the phase back to the value the file opened with is kept too (it used to be skipped).
 
 ### What's new in v1.5.5
 
@@ -387,10 +418,10 @@ Put the **3D** tile in the Quick Settings panel (swipe down from the top of the 
 
 | Feature | What it does |
 |---|---|
-| **Screen 3D** | Watch **another app's screen** (YouTube and so on) in 3D: SBS videos as they are, 2D screens by AI depth. Start it from the **3D** tile in Quick Settings or the **Screen 3D** button on the list. The tile can be pulled down and tapped **from any screen**, so 3D starts without leaving the app you are watching. Works only with the phone's screen resolution at 3120×1440 (WQHD+) and the app filling the screen. |
+| **Screen 3D** | Watch an SBS video on **another app's screen** (YouTube and so on) in 3D. Start it from the **3D** tile in Quick Settings or the **Screen 3D** button on the list. The tile can be pulled down and tapped **from any screen**, so 3D starts without leaving the app you are watching. Works only with the phone's screen resolution at 3120×1440 (WQHD+) and the app filling the screen. |
 | **Auto detection** | Tells SBS, TB (half and full) and 2D apart from the pixels; very wide videos (32:9 and the like) are SBS by their size alone. If it is wrong, pick the layout in Settings; **↺ Back to automatic detection** undoes that. |
-| **AI depth (2D→3D)** | 2D videos and photos get their 3D from AI depth. **It starts off.** The **AI depth off/on** button on the play bar turns it on and off (one choice for every video); off means the old tilt. Set the strength with the **Depth** slider in Settings. For the first second or so while the model loads, or if it cannot run, the old tilt is used. |
-| **3D ↔ 2D** | Tap the screen once. In 2D the camera (eye tracking) is off too. |
+| **2D → 3D** | 2D videos and photos get their depth from a front-to-back tilt of the picture. Set the strength with the **Depth** slider in Settings. |
+| **3D ↔ 2D** | ⚙ Settings › **Output**. In 2D the camera (eye tracking) is off too. A tap on the picture shows or hides the play bar. |
 | **Photos** | Switch the list to **Photos** to browse photo folders in 3D; ◀◀ ▶▶ at the bottom go to the previous/next photo. You can also **swipe left or right** on the picture (left = next). Nothing pops up over the picture: the photo number and file name are on the play bar (right of Settings). |
 
 **Picture**
@@ -402,14 +433,14 @@ Put the **3D** tile in the Quick Settings panel (swipe down from the top of the 
 | **Brightness and contrast lift** | Film 3D is dimmer because each eye gets only part of the pixels. Lifted by default (brightness 1.4, contrast 1.15); change it on the 3D tune bar. |
 | **Dead-centre placement** | The picture sits in the exact centre of the panel with equal bars, whatever the camera cutout does to the window. |
 
-**3D tune bar** (while playing, **3D tune** at the top right)
+**3D tune bar** (while playing, **3D tune · Brightness** on the play bar; tap the picture to show it)
 
-| Item | When |
-|---|---|
-| **Bright · Contrast** | 3D looks dim or flat. |
-| **Phase** | The picture looks doubled or inside-out. Slide slowly to the sharpest point. |
+| Button | Opens | When |
+|---|---|---|
+| **3D tune** | Phase | The picture looks doubled or inside-out. Slide slowly to the sharpest point. |
+| **Brightness** | Brightness · Contrast | 3D looks dim or flat. |
 
-Saved, and shared with the 3D setup tool. The phase is also kept per video and photo. **Auto ›** on the left of the bar shows or hides **Auto tilt on/off**. The bar closes by itself 1.5 s after you change something and lift your finger, and after 5 s if you only open it.
+The bar opens right above the button you tapped. Saved, and shared with the 3D setup tool. The phase is also kept per video and photo. **Auto ›** on the play bar shows or hides **Auto tilt on/off**. The bar closes by itself 1.5 s after you change something and lift your finger, and after 5 s if you only open it.
 
 **Settings panel** (while playing, **⚙ Settings** at the bottom)
 
@@ -430,6 +461,7 @@ Saved, and shared with the 3D setup tool. The phase is also kept per video and p
 |---|---|
 | **Videos and photos on the phone** | Pick from the folder list; long-press a folder to pin it to the top. Videos resume where you left off. |
 | **Continue watching** | The last video (or photo, in Photos) is shown at the top of the list. YouTube and network playback are not listed. Long-press to remove it or turn it off. |
+| **Last viewed in each folder** | Open a folder and the photo or video you last viewed there is marked **◀ last viewed / last watched**, with the list scrolled near it. |
 | **USB drives** | The **USB** button above the list. Allow the drive once, then browse its folders, videos and photos. Long-press to pick another drive. Tap it once more while browsing the drive to open the unmount screen. |
 | **YouTube** | In the YouTube app, **Share → DepthFlix**, or paste the link in **Open URL / stream**. Live streams work. Pick the quality and subtitle language; the quality you pick becomes the default. |
 | **URL · SMB · DLNA** | **Open URL / stream** opens a stream address, a Windows shared folder (SMB) or a media server (DLNA: Plex, Jellyfin and others). |
@@ -444,7 +476,7 @@ Saved, and shared with the 3D setup tool. The phase is also kept per video and p
 
 - Lines up the film's lenses (horizontal and vertical) with one big button.
 - Shows SBS photos in 3D; six SBS game screenshots come built in.
-- **3D tune** at the top right sets brightness, contrast, track and phase.
+- **3D tune** (phase) and **Brightness** (brightness, contrast) at the top right.
 
 ### How to use
 
@@ -483,15 +515,15 @@ In 3D setup, **press and hold one finger (about 1 s)** for the menu at the botto
 
   - If the last item is on a USB drive that is unplugged, the row says so, and the last item on the phone is shown too.
   - Long-press the row to remove it or turn it off; turn it on again in ⚙ Settings while playing.
-- To see 2D videos and photos in 3D by AI depth, tap **AI depth off** on the play bar to turn it on (it starts off and is remembered once on). Loading the model takes about a second (a few seconds the very first time after installing).
-- Tap once: 3D ↔ 2D. The bar at the bottom: list · ◀◀ ▶▶ · position · AI depth on/off · ⚙ Settings.
+- Tap the picture for the play bar: list · ◀◀ ❚❚ ▶▶ · position · Auto › · Brightness · 3D tune · ⚙ Settings. Tap again to hide it.
+- Open a folder and the photo or video you last viewed there carries a **◀** mark.
 - To fill the screen with a 16:9 video, set ⚙ Settings › **Aspect** to "zoom to fill".
 
 **3. Fine-tuning while watching: 3D tune**
 
-While playing, tap **3D tune** at the top right (see the "3D tune bar" table above). If things get messed up: **Reset to defaults** in the 3D setup menu. It asks first, and the next window offers **Undo**.
+On the play bar, tap **3D tune** for the phase slider, or **Brightness** for brightness and contrast, which open right above it (see the "3D tune bar" table above). If things get messed up: **Reset to defaults** in the 3D setup menu. It asks first, and the next window offers **Undo**.
 
-![The 3D tune bar while playing](docs/images/player-3d-tune-en.png)
+![The 3D tune bar while playing (v1.5.5: the buttons are now on the play bar, and phase and brightness/contrast open separately)](docs/images/player-3d-tune-en.png)
 
 **4. Another app's screen in 3D: Screen 3D**
 
@@ -514,14 +546,15 @@ Play a side-by-side video in another app such as YouTube, and watch that screen 
    - The button can be dragged anywhere. A long press ends Screen 3D (so does tapping the tile again).
 4. **Adjust**: while in 3D, **swipe from right to left** and a menu comes in on the right. It hides itself shortly after you change something.
 
-   ![The menu, opened while watching in 3D](docs/images/screen3d-menu-en.png)
+   ![The menu, opened while watching in 3D (v1.5.5: the Mode button is gone, Swap eyes is new)](docs/images/screen3d-menu-en.png)
 
    | Menu | What it does |
    |---|---|
-   | **Mode** | **SBS 3D**: a side-by-side video in 3D. **AI 3D**: an ordinary 2D screen in 3D by AI depth. |
-   | **Source** | Which part of the screen is the SBS picture. **Auto** leaves out the bars beside or above it and finds the video itself (2560×1440 for a 16:9 video). If it gets it wrong, fix it to **16:9** or **Full**. |
+   | **Source** | Which part of the screen is the SBS picture. Each tap switches between **16:9** (an ordinary video with bars at the sides, 2560×1440) and **Full SBS** (a 32:9 video with bars above and below, 3120×877). |
    | **Aspect** | As in the player: auto → zoom to fill → 16:9 → 2.40:1 → 1.85:1 → 4:3. |
-   | **Brightness · Contrast · Phase** | Sliders. They are the same values as the player's 3D tune, so each applies to the other. |
+   | **Brightness · Contrast** | Sliders, the same values as the player's. |
+   | **Phase** | Kept for Screen 3D alone. The slider starts centred on the current value and goes half a turn each way. |
+   | **Swap eyes** | Swaps the two eyes' pictures (for videos with the eyes the other way round). |
    | **3D off** | Turns 3D off and shows the app again. |
 
 Good to know:
@@ -530,7 +563,7 @@ Good to know:
 - The app you watch must fill the **whole screen**. It does not turn on in split screen or a pop-up window.
 - While in 3D, touches do not reach the app underneath. To use the app, tap **3D off** in the menu, then turn it back on with the 3D button.
 - Videos in apps that block screen capture (Netflix and the like) cannot be watched this way.
-- YouTube shows a 16:9 video with bars at the sides. **Source: Auto** leaves those out.
+- YouTube shows a 16:9 video with bars at the sides: use **Source: 16:9**. A very wide full-SBS (32:9) video gets bars above and below: use **Source: Full SBS**.
 
 **5. Removing a USB drive**
 
@@ -547,7 +580,7 @@ Android does not let an app unmount a drive itself, so DepthFlix takes you strai
 
 ### Install
 
-1. Download `DepthFlix-S25Ultra-*.apk` from [Releases](../../releases) and install it. It is large because the AI model is inside.
+1. Download `DepthFlix-S25Ultra-*.apk` from [Releases](../../releases) and install it.
 2. Allow **storage** on first launch and the **camera** (eye tracking) the first time you watch in 3D.
 
 Its package is `com.nauty.p3d.glass`, so it installs next to other DepthFlix builds. Installed over an earlier version, your settings are kept.
@@ -556,7 +589,7 @@ Its package is `com.nauty.p3d.glass`, so it installs next to other DepthFlix bui
 
 - Watch from **30–40 cm**. Much closer (about 20 cm) it turns 2D.
 - Hold the phone in landscape with the **front camera on the left**.
-- If the picture looks doubled or inside-out, slide **3D tune › Phase** slowly to the sharpest point. If it breaks when you tilt the phone or your head, check that **Auto tilt** is on under **3D tune › Auto ›**.
+- If the picture looks doubled or inside-out, slide the phase (**3D tune** on the play bar) slowly to the sharpest point. If it breaks when you tilt the phone or your head, check that **Auto tilt** is on under **Auto ›** on the play bar.
 - If the depth of a 2D video is too strong or too weak, change ⚙ Settings › **Depth**.
 - On a new phone or film, start with **3D setup** › **Line up the lens**.
 
@@ -570,7 +603,6 @@ gradlew assembleGlassGithubRelease
 ```
 
 - The github distribution also compiles the Leia backend, so `app3d/app/libs/redmagic/leia-cnsdk*.jar` is needed **at compile time only**; it is not packaged and never used on the S25.
-- The AI depth model is not in the repository (about 99 MB). Before building, download [depth_anything_v2-tflite-float.zip](https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-models/models/depth_anything_v2/releases/v0.67.0/depth_anything_v2-tflite-float.zip) and put `depth_anything_v2.tflite` in `app3d/app/src/glass/assets/depth/`.
 - The film's lens values (pitch 1.51207, slant −0.19057) were measured on an S25 Ultra (SM-S938N).
 
 Original Leia tablet documentation: [docs/README.leia.en.md](docs/README.leia.en.md)
@@ -579,9 +611,6 @@ Original Leia tablet documentation: [docs/README.leia.en.md](docs/README.leia.en
 
 ### Third-party / 사용한 외부 구성 요소
 
-- **Depth Anything V2 Small** — Apache-2.0 ([DepthAnything/Depth-Anything-V2](https://github.com/DepthAnything/Depth-Anything-V2)); TFLite export by Qualcomm AI Hub ([qualcomm/Depth-Anything-V2](https://huggingface.co/qualcomm/Depth-Anything-V2), MIT).
-- **LiteRT** (Google) — Apache-2.0.
-- **Qualcomm QNN delegate and runtime** (`com.qualcomm.qti:qnn-litert-delegate`, `qnn-runtime`) — included in the app under the Qualcomm AI Hub Model License; the license text ships in the app as `assets/qualcomm-qnn-LICENSE.pdf`.
 - **MediaPipe** face landmarker (eye tracking) — Apache-2.0.
 - **FFmpeg** (DTS/AC3 audio), **ExoPlayer/Media3**, **yt-dlp** (via youtubedl-android) — see their licenses.
 

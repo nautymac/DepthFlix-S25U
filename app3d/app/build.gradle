@@ -17,8 +17,8 @@ android {
         applicationId "com.nauty.p3d"
         minSdk 24             // youtubedl-android 요구치 (실기는 훨씬 위라 문제 없다)
         targetSdk 28          // github 배포판: 레거시 저장소 접근 유지 (play 는 아래서 35)
-        versionCode 20
-        versionName "1.5.5"
+        versionCode 21
+        versionName "1.5.6"
         ndk { abiFilters 'arm64-v8a' }   // 기기가 arm64. libVLC 가 ABI 당 ~30MB 라 하나만 담는다
     }
 
@@ -261,11 +261,5 @@ dependencies {
     glassCompileOnly      fileTree(dir: 'libs/redmagic', include: ['leia-cnsdk*.jar'])
     // 눈 추적: 앞카메라 영상에서 홍채 중심을 찾는다 (Apache-2.0).
     glassImplementation 'com.google.mediapipe:tasks-vision:0.10.21'
-    // AI depth (2D -> 3D): LiteRT runs the depth model; Qualcomm's QNN delegate puts it on
-    // the Snapdragon NPU (HTP), with the LiteRT GPU delegate and the CPU as fallbacks.
-    glassImplementation 'com.google.ai.edge.litert:litert:1.4.2'
-    glassImplementation 'com.google.ai.edge.litert:litert-gpu:1.4.2'
-    glassImplementation 'com.google.ai.edge.litert:litert-gpu-api:1.4.2'
-    glassImplementation 'com.qualcomm.qti:qnn-litert-delegate:2.51.0'
-    glassImplementation 'com.qualcomm.qti:qnn-runtime:2.51.0'
+    // AI depth (LiteRT + Qualcomm QNN, Depth Anything V2) removed in v1.5.6: not used.
 }

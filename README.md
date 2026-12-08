@@ -162,6 +162,8 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 | **오디오 트랙** | 여러 소리 트랙 중 고르기. |
 | **파일 삭제** | 보고 있는 파일을 지웁니다(되돌릴 수 없음). |
 
+![설정 패널: 깊이·수렴 보정·자막 막대마다 −/+ (v1.5.7)](docs/images/player-settings.png)
+
 **여는 곳**
 
 | 기능 | 설명 |
@@ -228,7 +230,7 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
 재생바의 **3D 조절**을 누르면 그 위에 위상 막대가, **밝기**를 누르면 밝기·대비 막대가 열립니다(위 "3D 조절 바" 표 참고). 엉망이 되면 3D 맞추기 메뉴의 **처음 값으로**를 누릅니다. 한 번 더 묻고, 바로 다음 창에서 **되돌리기**도 할 수 있습니다.
 
-![재생 중 3D 조절 바 (v1.5.5 화면: 지금은 버튼이 아래 재생바에 있고 위상과 밝기·대비가 따로 열립니다)](docs/images/player-3d-tune.png)
+![재생바의 3D 조절을 눌러 연 위상 막대 (v1.5.7)](docs/images/player-3d-tune.png)
 
 **4. 다른 앱 화면을 3D로: 화면 3D**
 
@@ -467,6 +469,8 @@ The bar opens right above the button you tapped. Saved, and shared with the 3D s
 | **Audio track** | Choose among sound tracks. |
 | **Delete file** | Deletes the file being shown (cannot be undone). |
 
+![The Settings panel: −/+ on the Depth, Convergence and subtitle sliders (v1.5.7)](docs/images/player-settings-en.png)
+
 **Where to open things from**
 
 | Feature | What it does |
@@ -535,7 +539,7 @@ In 3D setup, **press and hold one finger (about 1 s)** for the menu at the botto
 
 On the play bar, tap **3D tune** for the phase slider, or **Brightness** for brightness and contrast, which open right above it (see the "3D tune bar" table above). If things get messed up: **Reset to defaults** in the 3D setup menu. It asks first, and the next window offers **Undo**.
 
-![The 3D tune bar while playing (v1.5.5: the buttons are now on the play bar, and phase and brightness/contrast open separately)](docs/images/player-3d-tune-en.png)
+![The phase slider, opened with 3D tune on the play bar (v1.5.7)](docs/images/player-3d-tune-en.png)
 
 **4. Another app's screen in 3D: Screen 3D**
 

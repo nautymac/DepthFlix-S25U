@@ -285,6 +285,9 @@ final class GlassTuner extends FrameLayout {
         int right = getWidth() - (at[0] - me[0] + button.getWidth());
         int bottom = getHeight() - (at[1] - me[1]) + dp(6);
         LayoutParams lp = (LayoutParams) panel.getLayoutParams();
+        // Kept on screen at the left too: with the button near the left (fewer buttons before
+        // it) the bar ran off the edge and cut its label (2026-12-08).
+        if (lp.width > 0) right = Math.min(right, getWidth() - lp.width - dp(8));
         lp.gravity = Gravity.BOTTOM | Gravity.END;
         lp.setMargins(0, 0, Math.max(dp(8), right), Math.max(0, bottom));
         panel.setLayoutParams(lp);

@@ -34,6 +34,10 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
 ![빠른 설정 편집 화면에 있는 DepthFlix의 3D 타일](docs/images/screen3d-tile-add.png)
 
+### v1.5.8에서 바뀐 것
+
+- **위상 막대가 화면 밖으로 나가던 것 고침**: v1.5.6~v1.5.7에서 **3D 조절**로 연 위상 막대가 화면 왼쪽 밖으로 나가 "위상"이 "상"으로 잘려 보였습니다. 이제 막대가 화면 안에 머뭅니다.
+
 ### v1.5.7에서 바뀐 것
 
 - **위상 막대가 0.99 → 1에서 튀지 않음**: 3D 조절의 위상 막대가 열릴 때 지금 값이 **가운데**에 오고 양쪽으로 반 바퀴씩 움직입니다. 0.99에서 **+**를 눌러도 막대가 처음으로 돌아가지 않고 1.00, 1.01로 이어집니다(위상은 한 바퀴 돌면 같은 값이라 그림도 그대로 이어집니다).
@@ -230,7 +234,7 @@ Leia 태블릿용 [DepthFlix](https://github.com/nautymac/DepthFlix)를 **갤럭
 
 재생바의 **3D 조절**을 누르면 그 위에 위상 막대가, **밝기**를 누르면 밝기·대비 막대가 열립니다(위 "3D 조절 바" 표 참고). 엉망이 되면 3D 맞추기 메뉴의 **처음 값으로**를 누릅니다. 한 번 더 묻고, 바로 다음 창에서 **되돌리기**도 할 수 있습니다.
 
-![재생바의 3D 조절을 눌러 연 위상 막대 (v1.5.7)](docs/images/player-3d-tune.png)
+![재생바의 3D 조절을 눌러 연 위상 막대 (v1.5.8)](docs/images/player-3d-tune.png)
 
 **4. 다른 앱 화면을 3D로: 화면 3D**
 
@@ -340,6 +344,10 @@ Put the **3D** tile in the Quick Settings panel (swipe down from the top of the 
   - In the panel's **edit** screen (the pencil), find **DepthFlix › 3D** and drag it in.
 
 ![The DepthFlix 3D tile in the Quick Settings edit screen](docs/images/screen3d-tile-add.png)
+
+### What's new in v1.5.8
+
+- **The phase slider stays on screen**: in v1.5.6–v1.5.7 the phase slider opened with **3D tune** ran off the left edge of the screen and cut its label. It now stays on screen.
 
 ### What's new in v1.5.7
 
@@ -539,7 +547,7 @@ In 3D setup, **press and hold one finger (about 1 s)** for the menu at the botto
 
 On the play bar, tap **3D tune** for the phase slider, or **Brightness** for brightness and contrast, which open right above it (see the "3D tune bar" table above). If things get messed up: **Reset to defaults** in the 3D setup menu. It asks first, and the next window offers **Undo**.
 
-![The phase slider, opened with 3D tune on the play bar (v1.5.7)](docs/images/player-3d-tune-en.png)
+![The phase slider, opened with 3D tune on the play bar (v1.5.8)](docs/images/player-3d-tune-en.png)
 
 **4. Another app's screen in 3D: Screen 3D**
 
